@@ -634,15 +634,15 @@ class Solution:
     { phase: 'phase-four', section: '05 · 比較', title: 'LeetCode 實測：二元搜尋比 Min-Heap 快',
       source: '截圖：LeetCode 提交結果（Python）',
       render(body) {
-        add(body, `<div class="abs" style="${box(60, 118, 560)}"><p style="font-weight:750;color:#8b2d58;margin:0 0 6px;font-size:var(--fs-secondary)">思路一：Min-Heap</p><img class="shot" src="assets/method2-score.jpg" alt="Min-Heap 解法 LeetCode 成績：26 ms、22.96 MB"></div>`);
-        add(body, `<div class="abs" style="${box(660, 118, 560)}"><p style="font-weight:750;color:#38602a;margin:0 0 6px;font-size:var(--fs-secondary)">思路二：二元搜尋 + 爬樓梯</p><img class="shot" src="assets/method1-score.jpg" alt="二元搜尋解法 LeetCode 成績：3 ms、22.80 MB"></div>`);
+        add(body, `<div class="abs" style="${box(60, 118, 560)}"><p style="font-weight:750;color:#8b2d58;margin:0 0 6px;font-size:var(--fs-secondary)">思路一：Min-Heap</p><img class="shot" style="height:290px;width:auto;max-width:100%" src="assets/method2-score.jpg" alt="Min-Heap 解法 LeetCode 成績：26 ms、22.96 MB"></div>`);
+        add(body, `<div class="abs" style="${box(660, 118, 560)}"><p style="font-weight:750;color:#38602a;margin:0 0 6px;font-size:var(--fs-secondary)">思路二：二元搜尋 + 爬樓梯</p><img class="shot" style="height:290px;width:auto;max-width:100%" src="assets/method1-score.jpg" alt="二元搜尋解法 LeetCode 成績：0 ms、22.69 MB"></div>`);
         add(body, `<div class="native-card abs" data-lab="leetcode" style="${box(60, 452, 1160, 160)};padding:6px 16px">
           <table class="tbl">
             <tr><th></th><th>Runtime</th><th>Memory</th><th>時間複雜度</th><th>空間複雜度</th></tr>
             <tr><td><b>思路一：Min-Heap</b></td><td>26 ms（贏過 28.71%）</td><td>22.96 MB（贏過 40.20%）</td><td>O(n + k log n)</td><td>O(n)</td></tr>
-            <tr><td><b>思路二：二元搜尋 + 爬樓梯</b></td><td class="hl-teal">3 ms（贏過 70.94%）</td><td class="hl-teal">22.80 MB（贏過 85.98%）</td><td>O(n log R)</td><td>O(1)</td></tr>
+            <tr><td><b>思路二：二元搜尋 + 爬樓梯</b></td><td class="hl-teal">0 ms（贏過 100%）</td><td class="hl-teal">22.69 MB（贏過 95.00%）</td><td>O(n log R)</td><td>O(1)</td></tr>
           </table></div>`);
-        add(body, `<div class="takeaway" style="top:620px">Runtime 差約 <b>9 倍</b>；記憶體差不多，因為 Min-Heap 最多只多存 n = 300 個元素。</div>`);
+        add(body, `<div class="takeaway" style="top:620px">Runtime <b>26 ms → 0 ms</b>（不到 1 ms）；記憶體差不多，因為 Min-Heap 最多只多存 n = 300 個元素。</div>`);
       } },
 
 
@@ -687,7 +687,7 @@ class Solution:
           <div class="native-card tone-gold"><h2>思路一：Min-Heap</h2>
             <p>從最小的開始數，每一列從最左邊取，用 Min-Heap 找最小。</p><p><b>O(n + k log n)</b> 時間 · <b>O(n)</b> 空間 · 26 ms</p></div>
           <div class="native-card tone-blue"><h2>思路二：二元搜尋 + 爬樓梯</h2>
-            <p>找淹沒 ≥ k 格的最低水位，沿樓梯 O(n) 數格子。</p><p><b>O(n log R)</b> 時間 · <b>O(1)</b> 空間 · 3 ms</p></div>
+            <p>找淹沒 ≥ k 格的最低水位，沿樓梯 O(n) 數格子。</p><p><b>O(n log R)</b> 時間 · <b>O(1)</b> 空間 · 0 ms</p></div>
         </div>`);
         add(body, `<div class="native-card abs tone-teal" style="${box(60, 318, 1160)};padding:20px 26px">
           <h2>心得</h2>

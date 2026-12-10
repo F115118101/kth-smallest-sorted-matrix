@@ -233,7 +233,7 @@ return flat[k - 1]</code></pre>
     leetcode: {
       title: '怎麼看 LeetCode 的成績？',
       explain: `<p>LeetCode 顯示的是這次提交在所有 Python 提交中的排名（Beats %）。</p>
-        <ul><li><b>Runtime</b>：二元搜尋 只要 3 ms，Min-Heap 要 26 ms，差約 9 倍。</li>
+        <ul><li><b>Runtime</b>：二元搜尋 顯示 0 ms（不到 1 ms，贏過 100%），Min-Heap 要 26 ms。</li>
         <li><b>Memory</b>：兩者都約 23 MB，主要是 Python 直譯器與輸入矩陣本身；Min-Heap 多出來的 Min-Heap 最多只有 n = 300 個 tuple，所以差距很小。</li></ul>
         <div class="quote">LeetCode 的計時會受伺服器負載影響，同一份程式多交幾次 Runtime 會有些許差異，但「二元搜尋 明顯比較快」這個趨勢是穩定的。</div>
         <p>測資裡很多是 k 接近 n² 的情況，對 Min-Heap 方法最不利（要 pop 接近 n² 次）。</p>`,
