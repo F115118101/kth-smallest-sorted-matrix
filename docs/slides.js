@@ -241,7 +241,7 @@
         add(body, `<span class="cover-kicker">高等演算法 · 期末報告</span>`);
         add(body, `<h1 class="cover-title">Kth Smallest Element in a Sorted Matrix</h1>`);
         add(body, `<p class="cover-zh">有序矩陣中第 K 小的元素</p>`);
-        add(body, `<p class="cover-name">報告人：李郅陞</p>`);
+        add(body, `<p class="cover-name">報告人：F115118101 李郅陞</p>`);
         add(body, `<div class="cover-meta"><span class="lc">LeetCode 378</span><span class="tag">Medium</span><span>Min-Heap</span><span>二元搜尋</span></div>`);
         const mat = window.STATE.mat, n = mat.length, lo = mat[0][0], hi = mat[n - 1][n - 1];
         const g = makeGrid(mat, { c: 46, g: 5, axes: false });
