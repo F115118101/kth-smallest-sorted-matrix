@@ -181,13 +181,13 @@
     const lh = size * 1.6, pad = 16, right = x + width + 20, bw = 1220 - right;
     let prevBottom = -Infinity;
     frames.forEach((f) => {
-      const top = pad + (f.from - 1) * lh - 3, h = (f.to - f.from + 1) * lh + 6;
-      const fr = html(`<div class="cframe" style="top:${top}px;height:${h}px;border-color:${f.color}"></div>`);
+      const top = pad + (f.from - 1) * lh, h = (f.to - f.from + 1) * lh;
+      const fr = html(`<div class="cframe" style="top:${top}px;height:${h}px;border-left-color:${f.color};background:${f.color}29"></div>`);
       wrap.appendChild(fr);
       const b = add(body, `<div class="cbadge native-card abs" ${f.lab ? `data-lab="${f.lab}"` : ''} style="left:${right}px;width:${bw}px;border-left:6px solid ${f.color}"><b style="color:${f.color}">${f.big}</b><p>${f.note}</p></div>`);
       const t = Math.max(y + top, prevBottom + 10); b.style.top = t + 'px'; prevBottom = t + b.offsetHeight;
-      b.addEventListener('mouseenter', () => fr.classList.add('hot'));
-      b.addEventListener('mouseleave', () => fr.classList.remove('hot'));
+      b.addEventListener('mouseenter', () => { fr.style.background = f.color + '55'; });
+      b.addEventListener('mouseleave', () => { fr.style.background = f.color + '29'; });
     });
   }
 
@@ -228,7 +228,65 @@
           <li>n ≤ 300，數值 −10⁹ ~ 10⁹</li></ul></div>`);
       } },
 
-    /* 3 思路一：什麼是 Min-Heap ---------------------------------------------- */
+    /* 3 思路一：從最小的開始數，每列一個指針 ------------------------------------------ */
+    { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: '從最小的開始數：每一列都從最左邊取',
+      render(body) {
+        const S = window.STATE, M = S.mat, N = S.n;
+        const g = makeGrid(M, { c: 50, g: 5 });
+        g.style.position = 'absolute'; g.style.left = '110px'; g.style.top = '172px';
+        body.appendChild(g);
+        add(body, `<div class="legend abs" style="${box(88, 630, 480)}"><span><i style="background:#2f7be0"></i>已取出</span><span><i style="background:#fff3cd;border-color:#c99a27"></i>候選（每列最左邊）</span><span><i style="background:#f6c445"></i>下一個要取的</span></div>`);
+        const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
+          <div class="native-card">
+            <div class="ctrl"><label for="k3">k</label><input id="k3" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="step">取一個 →</button><button class="btn" data-a="play">▶ 自動播放</button><button class="btn" data-a="all">直接跑完</button><button class="btn" data-a="reset">重設</button></div>
+          </div>
+          <div class="native-card" style="margin-top:12px;padding:12px 18px">
+            <p style="color:#60708a;font-size:15px;margin-bottom:8px">n 個候選（每一列的指針）</p>
+            <div class="cands" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px"></div>
+          </div>
+          <div class="native-card log" style="margin-top:12px;height:150px;overflow:auto;padding:10px 16px;font-size:16px;line-height:1.65"></div>
+          <div class="native-card tone-gold" data-lab="heap" style="margin-top:12px;padding:12px 18px">
+            <p>每次從 n 個候選取最小，那一列的指針往右一格。<br>找最小：指針硬掃要 O(n)，用 <b>Min-Heap 只要 O(log n)</b>（下一頁）。</p></div>
+        </div>`);
+        const inp = panel.querySelector('input'), log = panel.querySelector('.log'), cands = panel.querySelector('.cands');
+        let ptr, taken, last;
+        const pl = player(() => step(), 450);
+        const playBtn = panel.querySelector('[data-a=play]');
+        pl.onchange = () => { playBtn.textContent = pl.on ? '⏸ 暫停' : '▶ 自動播放'; };
+        const nextMin = () => { let best = -1; for (let i = 0; i < N; i++) if (ptr[i] < N && (best < 0 || M[i][ptr[i]] < M[best][ptr[best]])) best = i; return best; };
+        function paint() {
+          const nx = taken.length < +inp.value ? nextMin() : -1;
+          g.each((el, i, j) => {
+            el.className = 'mcell' + (j < ptr[i] ? ' wet' : j === ptr[i] ? (i === nx ? ' eq' : ' inheap') : ' dim') + (last && last[0] === i && last[1] === j ? ' cur' : '');
+          });
+          cands.innerHTML = ptr.map((p, i) => `<div style="text-align:center;padding:5px 0;border-radius:8px;font-weight:800;font-size:19px;${p < N ? (i === nx ? 'background:#f6c445;color:#3f2d00' : 'background:#fff3cd;color:#6b4c00') : 'background:#f1f5fa;color:#94a3b8'}">${p < N ? M[i][p] : '—'}<small style="display:block;font-size:12px;font-weight:500;color:#60708a">列 ${i}</small></div>`).join('');
+        }
+        function reset() {
+          pl.stop(); S.k = +inp.value; panel.querySelector('output').textContent = inp.value;
+          ptr = new Array(N).fill(0); taken = []; last = null;
+          log.innerHTML = `<span style="color:#60708a">每一列最小的在最左邊，所以一開始的候選就是第 0 欄。</span>`;
+          paint();
+        }
+        function step() {
+          const k = +inp.value;
+          if (taken.length >= k) return false;
+          const i = nextMin(), j = ptr[i], v = M[i][j];
+          taken.push(v); last = [i, j]; ptr[i]++;
+          log.insertAdjacentHTML('beforeend', `<div>${taken.length}. 取出列 ${i} 的 <b>${v}</b> → ${j + 1 < N ? `列 ${i} 換成 ${M[i][j + 1]}` : `列 ${i} 取完了`}</div>`);
+          if (taken.length === k) log.insertAdjacentHTML('beforeend', `<div class="hl-teal">第 ${k} 次取出的 ${v} 就是答案</div>`);
+          log.scrollTop = log.scrollHeight; paint();
+          return taken.length < k;
+        }
+        inp.addEventListener('input', reset);
+        panel.querySelector('[data-a=step]').addEventListener('click', () => { pl.stop(); step(); });
+        playBtn.addEventListener('click', () => { if (taken.length >= +inp.value) reset(); pl.toggle(); });
+        panel.querySelector('[data-a=all]').addEventListener('click', () => { pl.stop(); while (step()); });
+        panel.querySelector('[data-a=reset]').addEventListener('click', reset);
+        reset();
+      } },
+
+    /* 4 思路一：什麼是 Min-Heap ---------------------------------------------- */
     { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: '先認識 Min-Heap：最小的永遠在最上面',
       render(body) {
         const card = add(body, `<div class="native-card abs" style="${box(60, 118, 620, 490)};padding:12px 16px">
@@ -279,63 +337,7 @@
         add(body, `<div class="takeaway" style="top:626px">思路一要「一直取最小」：交給 Min-Heap，每次只要 <b>O(log n)</b>。</div>`);
       } },
 
-    /* 4 思路一：從最小的開始數（可以玩） ------------------------------------------ */
-    { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: '從最小的開始數：每一列都從最左邊取',
-      render(body) {
-        const S = window.STATE, mat = S.mat, n = S.n;
-        const g = makeGrid(mat, { c: 50, g: 5 });
-        g.style.position = 'absolute'; g.style.left = '110px'; g.style.top = '172px';
-        body.appendChild(g);
-        add(body, `<div class="legend abs" style="${box(88, 630, 480)}"><span><i style="background:#2f7be0"></i>已取出</span><span><i style="background:#fff3cd;border-color:#c99a27"></i>在 Min-Heap 裡</span><span><i style="background:#f6c445"></i>下一個要取的（頂端）</span></div>`);
-        const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
-          <div class="native-card">
-            <div class="ctrl"><label for="k4">k</label><input id="k4" type="range" min="1" max="${n * n}" value="${S.k}"><output>${S.k}</output></div>
-            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="step">pop →</button><button class="btn" data-a="play">▶ 自動播放</button><button class="btn" data-a="all">直接跑完</button><button class="btn" data-a="reset">重設</button></div>
-          </div>
-          <div class="native-card" style="margin-top:12px;padding:8px 12px">
-            <p style="color:#60708a;font-size:15px">Min-Heap：每一列一個候選（數字下面是列號）</p>
-            <svg class="heap-svg" viewBox="0 0 590 200" width="590" height="200"></svg></div>
-          <div class="native-card log" style="margin-top:12px;height:150px;overflow:auto;padding:10px 16px;font-size:16px;line-height:1.65"></div>
-        </div>`);
-        const inp = panel.querySelector('input'), log = panel.querySelector('.log'), svg = panel.querySelector('svg');
-        let heap, taken, last;
-        const pl = player(() => step(), 500);
-        const playBtn = panel.querySelector('[data-a=play]');
-        pl.onchange = () => { playBtn.textContent = pl.on ? '⏸ 暫停' : '▶ 自動播放'; };
-        function paint() {
-          const inH = new Set(heap.a.map((e) => e[1] + ',' + e[2])), top = heap.a[0], done = taken.length >= +inp.value;
-          g.each((el, i, j) => {
-            const key = i + ',' + j, isTop = !done && top && top[1] === i && top[2] === j;
-            el.className = 'mcell' + (taken.some((t) => t[1] === i && t[2] === j) ? ' wet' : isTop ? ' eq' : inH.has(key) ? ' inheap' : ' dim') + (last && last[1] === i && last[2] === j ? ' cur' : '');
-          });
-          heapTree(svg, heap.a, { W: 590, H: 200, r: 21, sub: (e) => '列' + e[1] });
-        }
-        function reset() {
-          pl.stop(); S.k = +inp.value; panel.querySelector('output').textContent = inp.value;
-          heap = new MinHeap(mat.map((r, i) => [r[0], i, 0])); taken = []; last = null;
-          log.innerHTML = `<span style="color:#60708a">每一列最小的在最左邊 → 把第 0 欄的 ${n} 個數 heapify。</span>`;
-          paint();
-        }
-        function step() {
-          const k = +inp.value;
-          if (taken.length >= k) return false;
-          last = heap.pop(); taken.push(last);
-          const [v, i, j] = last;
-          if (j + 1 < n) heap.push([mat[i][j + 1], i, j + 1]);
-          log.insertAdjacentHTML('beforeend', `<div>${taken.length}. pop <b>${v}</b>（列 ${i}）→ ${j + 1 < n ? `push 同一列下一個 ${mat[i][j + 1]}` : `列 ${i} 取完了`}</div>`);
-          if (taken.length === k) log.insertAdjacentHTML('beforeend', `<div class="hl-teal">第 ${k} 次 pop 出來的 ${v} 就是答案</div>`);
-          log.scrollTop = log.scrollHeight; paint();
-          return taken.length < k;
-        }
-        inp.addEventListener('input', reset);
-        panel.querySelector('[data-a=step]').addEventListener('click', () => { pl.stop(); step(); });
-        playBtn.addEventListener('click', () => { if (taken.length >= +inp.value) reset(); pl.toggle(); });
-        panel.querySelector('[data-a=all]').addEventListener('click', () => { pl.stop(); while (step()); });
-        panel.querySelector('[data-a=reset]').addEventListener('click', reset);
-        reset();
-      } },
-
-    /* 4 思路一：程式碼與複雜度 ------------------------------------------------- */
+    /* 5 思路一：程式碼與複雜度 ------------------------------------------------- */
     { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: 'Min-Heap 程式碼與複雜度',
       render(body) {
         framedCode(body, `
@@ -367,9 +369,10 @@ class Solution:
             <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="k">🎲 隨機 k</button><button class="btn" data-a="m">重新生成矩陣</button></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:16px">
               <span style="font-size:var(--fs-body)">第 <b class="kk">${S.k}</b> 小 =</span><b class="ans" style="font-size:44px;color:#a37812;line-height:1"></b></div>
+            <p class="dup" style="margin-top:8px;color:#60708a;font-size:16px;min-height:22px"></p>
           </div>
           <div class="native-card" style="margin-top:14px">
-            <p style="font-size:var(--fs-label);color:#60708a;margin-bottom:8px">全部 64 個數排序後（前 k 個上色）</p>
+            <p style="font-size:var(--fs-label);color:#60708a;margin-bottom:8px">全部 64 個數排序後（橘框 = 第 k 個）</p>
             <div class="strip"></div></div>
         </div>`);
         const inp = panel.querySelector('input'), strip = panel.querySelector('.strip');
@@ -381,7 +384,9 @@ class Solution:
           panel.querySelector('output').textContent = k; panel.querySelector('.kk').textContent = k; panel.querySelector('.ans').textContent = ans;
           g.each((el, i, j, v) => el.className = 'mcell' + (v < ans ? ' wet' : v === ans ? ' eq' : ''));
           drawStair(g, columnHeights(S.mat, ans));
-          strip.innerHTML = S.sorted.map((v) => `<span class="${v < ans ? 'lt' : v === ans ? 'eq k' : ''}">${v}</span>`).join('');
+          strip.innerHTML = S.sorted.map((v, i) => `<span class="${v < ans ? 'lt' : v === ans ? 'eq' : ''}${i === k - 1 ? ' k' : ''}">${v}</span>`).join('');
+          const f = S.sorted.indexOf(ans) + 1, l = S.sorted.lastIndexOf(ans) + 1;
+          panel.querySelector('.dup').textContent = l > f ? `${ans} 出現 ${l - f + 1} 次，占第 ${f}–${l} 小（重複的也算）` : '';
         }
         inp.addEventListener('input', draw);
         panel.querySelector('[data-a=k]').addEventListener('click', () => { inp.value = 1 + Math.floor(Math.random() * 64); draw(); });
@@ -396,18 +401,18 @@ class Solution:
         const cv = add(body, `<canvas width="1440" height="1080" style="position:absolute;${box(40, 112, 720, 540)};cursor:grab;touch-action:none"></canvas>`);
         const panel = add(body, `<div class="abs" style="${box(790, 118, 430)}">
           <div class="native-card">
-            <div class="ctrl"><label for="k7">k</label><input id="k7" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
-            <div class="ctrl" style="margin-top:10px"><label for="w7">水位</label><input id="w7" type="range" min="0" max="${top}" value="${Math.round(top / 3)}"><output></output></div>
+            <div class="ctrl"><label for="k7" style="width:44px;flex:none">k</label><input id="k7" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
+            <div class="ctrl" style="margin-top:10px"><label for="w7" style="width:44px;flex:none">水位</label><input id="w7" type="range" min="0" max="${top}" value="${S.answer}"><output></output></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:14px"><span style="font-size:var(--fs-body)">淹沒格數</span>
               <span class="cnt" style="font-size:52px;font-weight:800;color:#2160c0;line-height:1"></span><span class="vs" style="font-size:var(--fs-secondary)"></span></div>
             <div class="btn-row" style="margin-top:12px"><button class="chip-btn" data-reset>重設視角</button></div>
           </div>
           <div class="native-card tone-blue" data-lab="terrain" style="margin-top:14px">
             <p>水位 = 數值　·　淹沒的格子 = <b>≤ 水位的數</b></p>
-            <p>試著找出：<b>剛好淹到 k 格的最低水位</b>是多少？</p></div>
+            <p>拖 k 時水位會自動調到「<b>淹沒 ≥ k 格的最低水位</b>」</p></div>
           <p class="status" style="margin-top:10px">🖱 拖曳地形可以旋轉</p>
         </div>`);
-        const t = terrain(cv, { level: Math.round(top / 3), mat });
+        const t = terrain(cv, { level: S.answer, mat });
         const [kin, win] = panel.querySelectorAll('input'), [kout, wout] = panel.querySelectorAll('output');
         const upd = () => {
           S.k = +kin.value; kout.textContent = S.k;
@@ -416,13 +421,14 @@ class Solution:
           panel.querySelector('.vs').innerHTML = c >= S.k ? `<span class="hl-water">≥ k = ${S.k} ✓</span>` : `<span class="hl-red">&lt; k = ${S.k}，不夠</span>`;
           t.set(v);
         };
-        kin.addEventListener('input', upd); win.addEventListener('input', upd);
+        kin.addEventListener('input', () => { S.k = +kin.value; win.value = S.answer; upd(); });   // k 變了，水位跟著調到剛好淹滿 k 格的最低水位
+        win.addEventListener('input', upd);
         panel.querySelector('[data-reset]').addEventListener('click', () => t.reset());
         upd();
         add(body, `<div class="takeaway" style="top:626px">問題變成：<b>找最低的水位，讓淹沒格數 ≥ k</b>。水位越高淹越多 → 可以<b>二元搜尋</b>水位。</div>`);
       } },
 
-    /* 7 思路二：二元搜尋水位 ---------------------------------------------------- */
+    /* 8 思路二：二元搜尋水位 ---------------------------------------------------- */
     { phase: 'phase-three', section: '03 · 思路二：二元搜尋', title: '二元搜尋水位：每一輪把範圍砍一半',
       render(body) {
         const S = window.STATE, mat = S.mat, lo0 = mat[0][0], hi0 = S.max;
@@ -481,7 +487,7 @@ class Solution:
       } },
 
 
-    /* 8 思路二：爬樓梯 ------------------------------------------------------- */
+    /* 9 思路二：爬樓梯 ------------------------------------------------------- */
     { phase: 'phase-three', section: '04 · 思路二：爬樓梯', title: '怎麼快速數淹了幾格？沿著樓梯爬',
       render(body) {
         const S = window.STATE, mat = S.mat, n = S.n;
@@ -546,7 +552,7 @@ class Solution:
       } },
 
 
-    /* 9 思路二：程式碼與複雜度 ------------------------------------------------- */
+    /* 10 思路二：程式碼與複雜度 ------------------------------------------------- */
     { phase: 'phase-three', section: '04 · 思路二：程式碼', title: '二元搜尋 + 爬樓梯：程式碼與複雜度',
       render(body) {
         framedCode(body, `
@@ -578,7 +584,7 @@ class Solution:
         add(body, `<div class="takeaway" style="top:630px">時間 O(n) × log R = <b>O(n log R)</b>　·　空間 <b>O(1)</b>（只用幾個變數）</div>`);
       } },
 
-    /* 10 LeetCode 成績 ------------------------------------------------------- */
+    /* 11 LeetCode 成績 ------------------------------------------------------- */
     { phase: 'phase-four', section: '05 · 比較', title: 'LeetCode 實測：二元搜尋比 Min-Heap 快',
       source: '截圖：LeetCode 提交結果（Python）',
       render(body) {
@@ -594,90 +600,72 @@ class Solution:
       } },
 
 
-    /* 11 瀏覽器實測 ---------------------------------------------------------- */
-    { phase: 'phase-four', section: '05 · 比較', title: '自己跑一次：n 變大時誰比較快？',
+    /* 12 瀏覽器實測 ---------------------------------------------------------- */
+    { phase: 'phase-four', section: '05 · 比較', title: 'n 變大時：最壞情況 k = n² 的執行時間',
       render(body) {
-        const panel = add(body, `<div class="abs" style="${box(60, 118, 1160)};display:flex;gap:18px;align-items:center">
-          <span style="font-size:var(--fs-secondary);font-weight:700">k =</span>
-          <div class="btn-row">${[['n2', 'n²（最壞）'], ['half', 'n² / 2'], ['n', 'n（很小）']].map(([v, t], i) => `<button class="chip-btn${i ? '' : ' on'}" data-k="${v}">${t}</button>`).join('')}</div>
-          <button class="btn primary" data-a="run">▶ 執行實驗</button><span class="status st">n = 50…300，每個 n 隨機產生排序矩陣，各跑數次取中位數（JavaScript，在你的瀏覽器裡）</span></div>`);
-        const svg = add(body, `<svg class="abs" style="${box(60, 170, 700, 440)}" viewBox="0 0 700 440"></svg>`);
-        const tcard = add(body, `<div class="native-card abs" style="${box(790, 170, 430, 440)};padding:8px 14px">
-          <table class="tbl" style="font-size:16px"><thead><tr><th>n</th><th>二元搜尋 (ms)</th><th>Min-Heap (ms)</th><th>結果一致</th></tr></thead><tbody></tbody></table>
-          <p class="sum" style="margin-top:10px;font-size:16px;color:#52637c"></p></div>`);
-        const takeaway = add(body, `<div class="takeaway" style="top:626px">按「執行實驗」：k = n² 時 Min-Heap 要 pop n² 次，曲線會往上翹；二元搜尋幾乎是一條直線。</div>`);
-        let kMode = 'n2', alive = true; onLeave(() => { alive = false; });
-        panel.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', () => { kMode = b.dataset.k; panel.querySelectorAll('[data-k]').forEach((x) => x.classList.toggle('on', x === b)); }));
-        const NS = [50, 100, 150, 200, 250, 300];
-        function chart(res) {
-          const W = 700, H = 440, pad = { l: 64, r: 20, t: 20, b: 50 };
-          const ymax = Math.max(0.05, ...res.flatMap((r) => [r.t1, r.t2])) * 1.1;
-          const X = (n) => pad.l + (n - 50) / 250 * (W - pad.l - pad.r), Y = (t) => H - pad.b - t / ymax * (H - pad.t - pad.b);
+        const svg = add(body, `<svg class="abs" style="${box(60, 112, 1160, 500)}" viewBox="0 0 1160 500"></svg>`);
+        add(body, `<div class="takeaway" style="top:626px">Min-Heap 要 pop n² 次，接近 O(n² log n) 往上翹；二元搜尋是 O(n log R)，<b>幾乎是一條直線</b>。</div>`);
+        let alive = true; onLeave(() => { alive = false; });
+        const NS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+        function chart(res, status) {
+          const W = 1160, H = 500, pad = { l: 72, r: 30, t: 24, b: 54 };
+          const ymax = Math.max(1, ...res.flatMap((r) => [r.t1, r.t2])) * 1.1;
+          const X = (n) => pad.l + (n - 100) / 900 * (W - pad.l - pad.r), Y = (t) => H - pad.b - t / ymax * (H - pad.t - pad.b);
           let s = '';
-          for (let q = 0; q <= 4; q++) { const t = ymax * q / 4; s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e6ecf3"/><text x="${pad.l - 8}" y="${Y(t) + 5}" text-anchor="end" font-size="14" fill="#60708a">${t.toFixed(t < 1 ? 2 : 1)}</text>`; }
-          NS.forEach((n) => { s += `<text x="${X(n)}" y="${H - pad.b + 22}" text-anchor="middle" font-size="14" fill="#60708a">${n}</text>`; });
-          const path = (key, col) => res.length ? `<path d="${res.map((r, i) => `${i ? 'L' : 'M'} ${X(r.n)} ${Y(r[key])}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5"/>` + res.map((r) => `<circle cx="${X(r.n)}" cy="${Y(r[key])}" r="5" fill="${col}"/>`).join('') : '';
+          for (let q = 0; q <= 5; q++) { const t = ymax * q / 5; s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="#e6ecf3"/><text x="${pad.l - 10}" y="${Y(t) + 5}" text-anchor="end" font-size="15" fill="#60708a">${t < 10 ? t.toFixed(1) : Math.round(t)}</text>`; }
+          NS.forEach((n) => { s += `<text x="${X(n)}" y="${H - pad.b + 24}" text-anchor="middle" font-size="15" fill="#60708a">${n}</text>`; });
+          const path = (key, col) => res.length ? `<path d="${res.map((r, i) => `${i ? 'L' : 'M'} ${X(r.n)} ${Y(r[key])}`).join(' ')}" fill="none" stroke="${col}" stroke-width="4"/>` + res.map((r) => `<circle cx="${X(r.n)}" cy="${Y(r[key])}" r="5.5" fill="${col}"/>`).join('') : '';
           s += path('t1', '#0b9d98') + path('t2', '#8b2d58');
-          s += `<text x="${(W + pad.l) / 2}" y="${H - 8}" text-anchor="middle" font-size="15" font-weight="700" fill="#3c4d6b">n（矩陣邊長）</text>
-            <text x="18" y="${(H - pad.b) / 2}" text-anchor="middle" font-size="15" font-weight="700" fill="#3c4d6b" transform="rotate(-90 18 ${(H - pad.b) / 2})">每次執行時間 (ms)</text>
-            <rect x="${pad.l + 14}" y="${pad.t + 4}" width="14" height="14" fill="#0b9d98"/><text x="${pad.l + 34}" y="${pad.t + 16}" font-size="15" fill="#20314e">二元搜尋</text>
-            <rect x="${pad.l + 14}" y="${pad.t + 28}" width="14" height="14" fill="#8b2d58"/><text x="${pad.l + 34}" y="${pad.t + 40}" font-size="15" fill="#20314e">Min-Heap</text>`;
+          const L = res[res.length - 1];
+          if (L) s += `<text x="${X(L.n) - 10}" y="${Y(L.t2) - 14}" text-anchor="end" font-size="17" font-weight="800" fill="#8b2d58">${L.t2.toFixed(1)} ms</text><text x="${X(L.n) - 10}" y="${Y(L.t1) - 14}" text-anchor="end" font-size="17" font-weight="800" fill="#087e79">${L.t1.toFixed(2)} ms</text>`;
+          s += `<text x="${(W + pad.l) / 2}" y="${H - 8}" text-anchor="middle" font-size="16" font-weight="700" fill="#3c4d6b">n（矩陣邊長）</text>
+            <text x="20" y="${(H - pad.b) / 2}" text-anchor="middle" font-size="16" font-weight="700" fill="#3c4d6b" transform="rotate(-90 20 ${(H - pad.b) / 2})">執行時間 (ms)</text>
+            <rect x="${pad.l + 18}" y="${pad.t + 4}" width="16" height="16" rx="3" fill="#0b9d98"/><text x="${pad.l + 42}" y="${pad.t + 18}" font-size="17" fill="#20314e">二元搜尋 + 爬樓梯</text>
+            <rect x="${pad.l + 18}" y="${pad.t + 32}" width="16" height="16" rx="3" fill="#8b2d58"/><text x="${pad.l + 42}" y="${pad.t + 46}" font-size="17" fill="#20314e">Min-Heap</text>
+            <text x="${W - pad.r}" y="${pad.t + 16}" text-anchor="end" font-size="14" fill="#94a3b8">${status}</text>`;
           svg.innerHTML = s;
         }
-        chart([]);
-        const time = (fn) => { let reps = 0; const t0 = performance.now(); let r; do { r = fn(); reps++; } while (performance.now() - t0 < 40 && reps < 200); return { ms: (performance.now() - t0) / reps, r }; };
-        panel.querySelector('[data-a=run]').addEventListener('click', async (e) => {
-          const btn = e.currentTarget; btn.disabled = true;
-          const tb = tcard.querySelector('tbody'); tb.innerHTML = ''; const res = [];
+        const time = (fn) => { let reps = 0; const t0 = performance.now(); do { fn(); reps++; } while (performance.now() - t0 < 30 && reps < 100); return (performance.now() - t0) / reps; };
+        (async () => {
+          const res = [];
+          chart(res, '計算中…');
           for (const n of NS) {
+            await new Promise((r) => setTimeout(r, 30));
             if (!alive) return;
-            panel.querySelector('.st').textContent = `執行中… n = ${n}`;
-            await new Promise((r) => setTimeout(r, 20));
-            const mat = window.ALGO.randomSortedMatrix(n, 1e6);
-            const k = kMode === 'n2' ? n * n : kMode === 'half' ? Math.floor(n * n / 2) : n;
-            const s1 = [], s2 = []; let v1, v2;
-            for (let rep = 0; rep < 3; rep++) {
-              const a = time(() => window.ALGO.method1(mat, k)), b = time(() => window.ALGO.method2(mat, k));
-              s1.push(a.ms); s2.push(b.ms); v1 = a.r.value; v2 = b.r.value;
-            }
-            const med = (x) => x.sort((p, q) => p - q)[1];
-            const row = { n, t1: med(s1), t2: med(s2), ok: v1 === v2 };
-            res.push(row); chart(res);
-            tb.insertAdjacentHTML('beforeend', `<tr class="new"><td>${n}</td><td>${row.t1.toFixed(3)}</td><td>${row.t2.toFixed(3)}</td><td>${row.ok ? '✓' : '✗'}</td></tr>`);
+            const mat = window.ALGO.randomSortedMatrix(n, 1e6), k = n * n;
+            res.push({ n, t1: time(() => window.ALGO.method1(mat, k)), t2: time(() => window.ALGO.method2(mat, k)) });
+            chart(res, n < 1000 ? `計算中… n = ${n}` : '');
           }
-          const L = res[res.length - 1];
-          tcard.querySelector('.sum').innerHTML = `n = 300 時 Min-Heap 約是二元搜尋的 <b>${(L.t2 / L.t1).toFixed(1)} 倍</b>時間。<br>絕對數字和 LeetCode（Python）不同，看的是<b>趨勢</b>。`;
-          panel.querySelector('.st').textContent = '完成！可以換一個 k 再跑一次';
-          takeaway.innerHTML = kMode === 'n' ? `k = n 很小時，Min-Heap 只要 pop n 次，<b>反而比較快</b>：這就是 Min-Heap 的適用情況。` : `k 很大時，Min-Heap 要 pop k 次、成長接近 O(n² log n)；二元搜尋是 O(n log R)，<b>n 越大差距越明顯</b>。`;
-          btn.disabled = false;
-        });
+        })();
       } },
 
-
-    /* 12 結論 ---------------------------------------------------------------- */
+    /* 13 結論 ---------------------------------------------------------------- */
     { phase: 'phase-four', section: '06 · 結論', title: '結論',
       render(body) {
-        add(body, `<div class="abs" style="${box(60, 130, 1160)};display:grid;grid-template-columns:1fr 1fr;gap:18px">
-          <div class="native-card tone-gold" style="min-height:150px"><h2>思路一：Min-Heap</h2>
-            <p>從最小的開始數，每列從最左邊取。直覺、好寫。</p><p>O(n + k log n) 時間 · O(n) 空間</p></div>
-          <div class="native-card tone-blue" style="min-height:150px"><h2>思路二：放水 + 二元搜尋 + 爬樓梯</h2>
-            <p>找淹沒 ≥ k 格的最低水位；沿樓梯 O(n) 數格子。</p><p>O(n log R) 時間 · O(1) 空間</p></div>
+        add(body, `<div class="abs" style="${box(60, 125, 1160)};display:grid;grid-template-columns:1fr 1fr;gap:18px">
+          <div class="native-card tone-gold"><h2>思路一：Min-Heap</h2>
+            <p>從最小的開始數，每一列從最左邊取，用 Min-Heap 找最小。</p><p><b>O(n + k log n)</b> 時間 · <b>O(n)</b> 空間 · 26 ms</p></div>
+          <div class="native-card tone-blue"><h2>思路二：二元搜尋 + 爬樓梯</h2>
+            <p>找淹沒 ≥ k 格的最低水位，沿樓梯 O(n) 數格子。</p><p><b>O(n log R)</b> 時間 · <b>O(1)</b> 空間 · 3 ms</p></div>
         </div>`);
-        add(body, `<div class="native-card abs tone-teal" style="${box(60, 308, 1160, 90)}"><p style="font-size:var(--fs-body)">實測：二元搜尋 <b>3 ms</b>、Min-Heap <b>26 ms</b>。n 越大差距越明顯，因為 log R 最多約 31，幾乎是線性。</p></div>`);
-        add(body, `<div class="native-card abs tone-green" data-lab="when-heap" style="${box(60, 416, 1160, 90)}"><p style="font-size:var(--fs-body)">Min-Heap 適合：<b>k 很小</b>，或元素<b>不是整數</b>、沒辦法對數值做二元搜尋的情況。</p></div>`);
+        add(body, `<div class="native-card abs tone-teal" style="${box(60, 318, 1160)};padding:20px 26px">
+          <h2>心得</h2>
+          <ul style="font-size:var(--fs-body);line-height:1.9">
+            <li><b>先實際畫出來，一步一步做</b>：把矩陣畫出來、代幾個 k，才看到前 k 小都擠在左上角。</li>
+            <li><b>找規律</b>：左上角、邊界是樓梯 → 聯想到倒水，問題就變成「找水位」。</li>
+            <li><b>想想能用哪些工具</b>：DP、二元搜尋、backtracking、heap…… 這題的「淹沒格數」隨水位單調增加，所以選二元搜尋。</li>
+            <li><b>先寫出直覺的解，再找更好的</b>：Min-Heap 好想好寫；觀察結構之後，二元搜尋更快、更省空間。</li>
+          </ul></div>`);
       } },
 
-    /* 13 參考文獻 ------------------------------------------------------------ */
+    /* 14 參考文獻 ------------------------------------------------------------ */
     { phase: 'phase-four', section: '07 · 參考文獻', title: '參考文獻',
       render(body) {
-        add(body, `<div class="native-card abs" style="${box(60, 135, 1160, 300)};padding:24px 30px"><ol class="ref-list">
+        add(body, `<div class="native-card abs" style="${box(60, 135, 1160)};padding:24px 30px"><ol class="ref-list">
           <li>LeetCode 378. Kth Smallest Element in a Sorted Matrix<a href="https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/" target="_blank" rel="noopener">https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/</a></li>
           <li>Python 官方文件 <code>heapq</code> — Heap queue algorithm<a href="https://docs.python.org/3/library/heapq.html" target="_blank" rel="noopener">https://docs.python.org/3/library/heapq.html</a></li>
           <li>Cormen, Leiserson, Rivest, Stein, <i>Introduction to Algorithms</i>, 4th ed., MIT Press, 2022 — Ch. 6 Heapsort（二元堆積）</li>
         </ol></div>`);
-        add(body, `<div class="native-card abs tone-teal" style="${box(60, 460, 1160, 140)}"><h2>本簡報的互動元件</h2>
-          <p>3D 地形與水位、Min-Heap 取數、隨機 k、爬樓梯動畫、二元搜尋追蹤、瀏覽器實測都用 JavaScript 即時計算，與報告中的 Python 程式邏輯相同（<code>implementation/solution.py</code>）。</p></div>`);
-        add(body, `<div class="takeaway" style="top:626px">謝謝聆聽 · Q &amp; A</div>`);
       } }
   ];
 

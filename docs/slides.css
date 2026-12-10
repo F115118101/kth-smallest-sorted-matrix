@@ -135,8 +135,7 @@ code,.mono{font-family:Consolas,"Cascadia Mono",monospace}
 .lc-panel img{max-width:100%;max-height:100%;display:block}
 
 /* 程式碼框線 + 複雜度標籤 */
-.cframe{position:absolute;left:54px;right:8px;border:2.5px dashed;border-radius:8px;pointer-events:none;transition:background .15s}
-.cframe.hot{background:#ffffff14}
+.cframe{position:absolute;left:0;right:0;border-left:5px solid;pointer-events:none;transition:background .15s}
 .cbadge{padding:12px 18px}
 .cbadge b{display:block;font-size:28px;line-height:1.2;font-weight:800;font-family:Consolas,"Cascadia Mono","Microsoft JhengHei",monospace}
 .cbadge p{margin-top:4px;font-size:var(--fs-label);color:#40516c}

@@ -128,12 +128,11 @@
     };
   }
 
-  /** 產生列、欄都遞增、而且沒有重複元素的 n×n 矩陣：
-      先抽 n² 個不同的數排好，再從左上角開始，每次挑一個「上面和左邊都已經填好」的格子放下一個數 */
-  function distinctSortedMatrix(n, rng = Math.random) {
-    const maxV = Math.round(n * n * 1.5), pool = Array.from({ length: maxV }, (_, i) => i + 1);
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const vals = pool.slice(0, n * n).sort((a, b) => a - b);
+  /** 產生列、欄都遞增（可能有重複元素）的 n×n 矩陣：
+      先抽 n² 個數（可重複）排好，再從左上角開始，每次挑一個「上面和左邊都已經填好」的格子放下一個數 */
+  function sortedMatrix(n, rng = Math.random) {
+    const maxV = n * n * 2;
+    const vals = Array.from({ length: n * n }, () => 1 + Math.floor(rng() * maxV)).sort((a, b) => a - b);
     const m = Array.from({ length: n }, () => new Array(n)), filled = new Array(n).fill(0);
     for (const v of vals) {
       // 可以填的格子中，挑 i + j 加上一點亂數最小的：大致沿著反對角線長，地形會是平順的斜坡
@@ -148,16 +147,16 @@
 
   /** 簡報共用的範例矩陣與 k：各頁的 k 滑桿互相連動 */
   const STATE = {
-    mat: distinctSortedMatrix(8, seeded(378)),
+    mat: sortedMatrix(8, seeded(378)),
     k: 20,
     get n() { return this.mat.length; },
     get sorted() { return this.mat.flat().sort((a, b) => a - b); },
     get answer() { return this.sorted[this.k - 1]; },
     get max() { return this.mat[this.n - 1][this.n - 1]; },
-    regenerate() { this.mat = distinctSortedMatrix(8); }
+    regenerate() { this.mat = sortedMatrix(8); }
   };
   window.STATE = STATE;
 
   window.ALGO = {
-    distinctSortedMatrix, M, N, SORTED, count, walkSteps, columnHeights, binaryTrace, method1, method2, MinHeap, randomSortedMatrix };
+    sortedMatrix, M, N, SORTED, count, walkSteps, columnHeights, binaryTrace, method1, method2, MinHeap, randomSortedMatrix };
 })();
