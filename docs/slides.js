@@ -409,39 +409,41 @@ class Solution:
         add(body, `<div class="takeaway" style="top:560px">時間 <b>O(n + k log n)</b>，最壞 k = n² → O(n² log n)　·　空間 <b>O(n)</b></div>`);
       } },
 
-    /* 6 思路二：隨機 k ------------------------------------------------------- */
-    { phase: 'phase-three', section: '03 · 思路二：觀察', title: '代一個 k 看看：前 k 小都擠在左上角',
+    /* 6 思路二：用數值反推 k --------------------------------------------------- */
+    { phase: 'phase-three', section: '03 · 思路二：觀察', title: '反過來想：給一個數值 v，它是第幾小？',
       render(body) {
         const S = window.STATE;
         const holder = add(body, `<div class="abs" style="left:110px;top:172px"></div>`);
         const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
           <div class="native-card">
-            <div class="ctrl"><label for="k6">k</label><input id="k6" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
-            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="k">隨機 k</button></div>
+            <div class="ctrl"><label for="v6">v</label><input id="v6" type="range" min="0" max="${S.max}" value="${S.answer}"><output></output></div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="v">隨機 v</button></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:16px">
-              <span style="font-size:var(--fs-body)">第 <b class="kk">${S.k}</b> 小 =</span><b class="ans" style="font-size:44px;color:#a37812;line-height:1"></b></div>
-            <p class="dup" style="margin-top:8px;color:#60708a;font-size:16px;min-height:22px"></p>
+              <span style="font-size:var(--fs-body)">≤ v 的有</span><b class="cnt" style="font-size:44px;color:#2160c0;line-height:1"></b><span style="font-size:var(--fs-body)">個</span></div>
+            <p class="rank" style="margin-top:8px;color:#60708a;font-size:16px;min-height:22px"></p>
           </div>
           <div class="native-card" style="margin-top:14px">
-            <p style="font-size:var(--fs-label);color:#60708a;margin-bottom:8px">全部 64 個數排序後（橘框 = 第 k 個）</p>
+            <p style="font-size:var(--fs-label);color:#60708a;margin-bottom:8px">全部 64 個數排序後（橘框 = 第 count(v) 個）</p>
             <div class="strip"></div></div>
         </div>`);
+        add(body, `<div class="takeaway" style="top:626px">≤ v 的格子一定擠在<b>左上角</b>，邊界是<b>樓梯形</b>：v 越大，k 越大。</div>`);
         const inp = panel.querySelector('input'), strip = panel.querySelector('.strip');
-        let g;
-        function build() { holder.innerHTML = ''; g = makeGrid(S.mat, { c: 50, g: 5 }); holder.appendChild(g); }
+        const g = makeGrid(S.mat, { c: 50, g: 5 }); holder.appendChild(g);
         function draw() {
-          S.k = +inp.value;
-          const k = S.k, ans = S.answer;
-          panel.querySelector('output').textContent = k; panel.querySelector('.kk').textContent = k; panel.querySelector('.ans').textContent = ans;
-          g.each((el, i, j, v) => el.className = 'mcell' + (v < ans ? ' wet' : v === ans ? ' eq' : ''));
-          drawStair(g, columnHeights(S.mat, ans));
-          strip.innerHTML = S.sorted.map((v, i) => `<span class="${v < ans ? 'lt' : v === ans ? 'eq' : ''}${i === k - 1 ? ' k' : ''}">${v}</span>`).join('');
-          const f = S.sorted.indexOf(ans) + 1, l = S.sorted.lastIndexOf(ans) + 1;
-          panel.querySelector('.dup').textContent = l > f ? `${ans} 出現 ${l - f + 1} 次，占第 ${f}–${l} 小（重複的也算）` : '';
+          const v = +inp.value, c = count(S.mat, v);
+          if (c >= 1) S.k = c;                       // 反推出的 k，後面幾頁接著用
+          panel.querySelector('output').textContent = v; panel.querySelector('.cnt').textContent = c;
+          g.each((el, i, j, x) => el.className = 'mcell' + (x < v ? ' wet' : x === v ? ' eq' : ''));
+          drawStair(g, columnHeights(S.mat, v));
+          strip.innerHTML = S.sorted.map((x, i) => `<span class="${x < v ? 'lt' : x === v ? 'eq' : ''}${i === c - 1 ? ' k' : ''}">${x}</span>`).join('');
+          const f = S.sorted.indexOf(v) + 1, l = S.sorted.lastIndexOf(v) + 1;
+          panel.querySelector('.rank').innerHTML = !c ? `比最小的數還小，一格都沒有`
+            : f ? `${v} 是第 <b>${f === l ? f : `${f}–${l}`}</b> 小${l > f ? `（出現 ${l - f + 1} 次，重複的也算）` : ''}`
+            : `${v} 不在矩陣裡；≤ ${v} 的最大值 ${S.sorted[c - 1]} 是第 <b>${c}</b> 小`;
         }
         inp.addEventListener('input', draw);
-        panel.querySelector('[data-a=k]').addEventListener('click', () => { inp.value = 1 + Math.floor(Math.random() * 64); draw(); });
-        build(); draw();
+        panel.querySelector('[data-a=v]').addEventListener('click', () => { inp.value = Math.floor(Math.random() * (S.max + 1)); draw(); });
+        draw();
       } },
 
     /* 7 思路二：爬樓梯 ------------------------------------------------------- */
