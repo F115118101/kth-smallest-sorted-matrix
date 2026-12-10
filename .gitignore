@@ -1,0 +1,17 @@
+# docs/ is the GitHub Pages site: keep its HTML, JS, CSS and assets tracked.
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
