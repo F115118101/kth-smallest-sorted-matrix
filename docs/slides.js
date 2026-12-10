@@ -444,97 +444,8 @@ class Solution:
         build(); draw();
       } },
 
-    /* 7 思路二：放水 --------------------------------------------------------- */
-    { phase: 'phase-three', section: '03 · 思路二：放水', title: '把數值當高度，往矩陣裡倒水',
-      render(body) {
-        const S = window.STATE, mat = S.mat, top = S.max + 1;
-        const cv = add(body, `<canvas width="1440" height="1080" style="position:absolute;${box(40, 112, 720, 540)};cursor:grab;touch-action:none"></canvas>`);
-        const panel = add(body, `<div class="abs" style="${box(790, 118, 430)}">
-          <div class="native-card">
-            <div class="ctrl"><label for="w7">水位</label><input id="w7" type="range" min="0" max="${top}" value="${S.answer}"><output></output></div>
-            <div style="display:flex;align-items:baseline;gap:12px;margin-top:14px"><span style="font-size:var(--fs-body)">淹沒格數</span>
-              <span class="cnt" style="font-size:52px;font-weight:800;color:#2160c0;line-height:1"></span><span style="font-size:var(--fs-secondary);color:#60708a">/ 64 格</span></div>
-            <div class="btn-row" style="margin-top:12px"><button class="chip-btn" data-reset>回到俯視</button></div>
-          </div>
-          <div class="native-card tone-blue" data-lab="terrain" style="margin-top:14px">
-            <p>水位 = 數值　·　淹沒的格子 = <b>≤ 水位的數</b></p>
-            <p>水位越高，淹的格子越多。</p></div>
-          <p class="status" style="margin-top:10px">拖曳地形：左右旋轉、上下傾斜</p>
-        </div>`);
-        const t = terrain(cv, { level: S.answer, mat });
-        const win = panel.querySelector('input'), wout = panel.querySelector('output');
-        const upd = () => {
-          const v = +win.value, c = count(mat, v);
-          wout.textContent = v; panel.querySelector('.cnt').textContent = c;
-          t.set(v);
-        };
-        win.addEventListener('input', upd);
-        panel.querySelector('[data-reset]').addEventListener('click', () => t.reset());
-        upd();
-        add(body, `<div class="takeaway" style="top:626px">問題變成：<b>找最低的水位，讓淹沒格數 ≥ k</b>。水位越高淹越多 → 可以<b>二元搜尋</b>水位。</div>`);
-      } },
-
-    /* 8 思路二：二元搜尋水位 ---------------------------------------------------- */
-    { phase: 'phase-three', section: '03 · 思路二：二元搜尋', title: '二元搜尋水位：每一輪把範圍砍一半',
-      render(body) {
-        const S = window.STATE, mat = S.mat, lo0 = mat[0][0], hi0 = S.max;
-        const svg = add(body, `<svg class="abs" style="${box(60, 118, 1160, 104)}" viewBox="0 0 1160 104"></svg>`);
-        const tcard = add(body, `<div class="native-card abs" style="${box(60, 236, 700, 372)};padding:10px 16px">
-          <table class="tbl"><thead><tr><th>輪</th><th>low</th><th>high</th><th>mid（水位）</th><th>count(mid)</th><th>判斷</th></tr></thead><tbody></tbody></table></div>`);
-        const panel = add(body, `<div class="abs" style="${box(790, 236, 430)}">
-          <div class="native-card"><div class="ctrl"><label for="k9">k</label><input id="k9" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
-            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="step">下一輪 →</button><button class="btn" data-a="all">全部</button><button class="btn" data-a="reset">重設</button></div></div>
-          <div class="native-card tone-teal" style="margin-top:12px"><h2>規則</h2>
-            <p><span class="hl-water">count ≥ k</span>：夠了 → high = mid</p>
-            <p><span class="hl-red">count &lt; k</span>：不夠 → low = mid + 1</p></div>
-          <div class="native-card tone-gold res" style="margin-top:12px"><h2>結果</h2><p class="rtext">按「下一輪」開始</p></div>
-        </div>`);
-        const inp = panel.querySelector('input'), tb = tcard.querySelector('tbody');
-        let tr, k = 0;
-        const X = (v) => 30 + (v - lo0) / (hi0 - lo0) * 1100;
-        function line(row) {
-          const lo = row ? row.low : lo0, hi = row ? row.high : hi0;
-          let ticks = '';
-          for (let v = lo0; v <= hi0; v++) ticks += `<line x1="${X(v)}" x2="${X(v)}" y1="58" y2="${v % 10 === 0 || v === lo0 || v === hi0 ? 68 : 63}" stroke="#94a3b8"/>${v % 10 === 0 || v === lo0 || v === hi0 ? `<text x="${X(v)}" y="86" font-size="14" fill="#60708a" text-anchor="middle">${v}</text>` : ''}`;
-          const ans = S.answer;
-          svg.innerHTML = `<line x1="${X(lo0)}" x2="${X(hi0)}" y1="58" y2="58" stroke="#94a3b8" stroke-width="2"/>${ticks}
-            <rect x="${X(lo) - 8}" y="40" width="${X(hi) - X(lo) + 16}" height="18" rx="6" fill="#0b9d98" opacity=".25"/>
-            <text x="${X(lo)}" y="32" font-size="15" font-weight="800" fill="#087e79" text-anchor="middle">low ${lo}</text>
-            <text x="${X(hi)}" y="${lo === hi ? 104 : 32}" font-size="15" font-weight="800" fill="#087e79" text-anchor="middle">${lo === hi ? '' : 'high ' + hi}</text>
-            ${row && row.mid != null ? `<path d="M ${X(row.mid)} 60 l -8 -18 h 16 z" fill="#f39a42"/><text x="${X(row.mid)}" y="102" font-size="15" font-weight="800" fill="#c26a12" text-anchor="middle">mid ${row.mid}</text>` : ''}
-            <circle cx="${X(ans)}" cy="58" r="4" fill="#a37812"/>`;
-        }
-        function reset() {
-          const kk = +inp.value; S.k = kk; panel.querySelector('output').textContent = kk;
-          tr = binaryTrace(mat, kk); k = 0; tb.innerHTML = '';
-          tk.innerHTML = `${S.n}×${S.n}、k = ${kk}：<b>${tr.rows.length - 1} 輪</b>就收斂。每一輪都要數「淹了幾格」→ 下一頁`;
-          panel.querySelector('.rtext').textContent = '按「下一輪」開始'; line(null);
-        }
-        function step() {
-          if (k >= tr.rows.length) return false;
-          const r = tr.rows[k++];
-          if (r.go === 'done') {
-            tb.insertAdjacentHTML('beforeend', `<tr class="ans new"><td>—</td><td>${r.low}</td><td>${r.high}</td><td colspan="3">收斂，答案是 ${r.low}</td></tr>`);
-            panel.querySelector('.rtext').innerHTML = `<span style="font-size:30px;font-weight:800;color:#a37812">${r.low}</span>　${k - 1} 輪收斂，low = high 停止`;
-            line(r);
-          } else {
-            tb.insertAdjacentHTML('beforeend', `<tr class="new"><td>${k}</td><td>${r.low}</td><td>${r.high}</td><td><b>${r.mid}</b></td><td>${r.c}</td><td class="${r.go === 'down' ? 'go-down' : 'go-up'}">${r.go === 'down' ? '≥ k，往下調' : '&lt; k，往上調'}</td></tr>`);
-            line(r);
-            panel.querySelector('.rtext').textContent = `第 ${k} 輪：水位 ${r.mid} 淹了 ${r.c} 格`;
-          }
-          return k < tr.rows.length;
-        }
-        inp.addEventListener('input', reset);
-        panel.querySelector('[data-a=step]').addEventListener('click', step);
-        panel.querySelector('[data-a=all]').addEventListener('click', () => { while (step()); });
-        panel.querySelector('[data-a=reset]').addEventListener('click', reset);
-        const tk = add(body, `<div class="takeaway" style="top:626px"></div>`);
-        reset();
-      } },
-
-
-    /* 9 思路二：爬樓梯 ------------------------------------------------------- */
-    { phase: 'phase-three', section: '04 · 思路二：爬樓梯', title: '怎麼快速數淹了幾格？沿著樓梯爬',
+    /* 7 思路二：爬樓梯 ------------------------------------------------------- */
+    { phase: 'phase-three', section: '03 · 思路二：爬樓梯', title: '邊界是樓梯形：沿著樓梯數 ≤ v 有幾個',
       render(body) {
         const S = window.STATE, mat = S.mat, n = S.n;
         const g = makeGrid(mat, { c: 50, g: 5 });
@@ -542,7 +453,7 @@ class Solution:
         body.appendChild(g);
         const panel = add(body, `<div class="abs" style="${box(600, 130, 620)}">
           <div class="native-card">
-            <div class="ctrl"><label for="w8">水位 v</label><input id="w8" type="range" min="0" max="${S.max + 1}" value="${S.answer}"><output>${S.answer}</output></div>
+            <div class="ctrl"><label for="w8">v</label><input id="w8" type="range" min="0" max="${S.max + 1}" value="${S.answer}"><output>${S.answer}</output></div>
             <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="step">下一步 →</button><button class="btn" data-a="play">▶ 自動播放</button><button class="btn" data-a="all">直接跑完</button><button class="btn" data-a="reset">重設</button></div>
           </div>
           <div class="native-card" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
@@ -598,6 +509,95 @@ class Solution:
       } },
 
 
+    /* 8 思路二：放水 --------------------------------------------------------- */
+    { phase: 'phase-three', section: '03 · 思路二：放水', title: '把數值當高度，往矩陣裡倒水',
+      render(body) {
+        const S = window.STATE, mat = S.mat, top = S.max + 1;
+        const cv = add(body, `<canvas width="1440" height="1080" style="position:absolute;${box(40, 112, 720, 540)};cursor:grab;touch-action:none"></canvas>`);
+        const panel = add(body, `<div class="abs" style="${box(790, 118, 430)}">
+          <div class="native-card">
+            <div class="ctrl"><label for="w7">水位</label><input id="w7" type="range" min="0" max="${top}" value="${S.answer}"><output></output></div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:14px"><span style="font-size:var(--fs-body)">淹沒格數</span>
+              <span class="cnt" style="font-size:52px;font-weight:800;color:#2160c0;line-height:1"></span><span style="font-size:var(--fs-secondary);color:#60708a">/ 64 格</span></div>
+            <div class="btn-row" style="margin-top:12px"><button class="chip-btn" data-reset>回到俯視</button></div>
+          </div>
+          <div class="native-card tone-blue" data-lab="terrain" style="margin-top:14px">
+            <p>水位 = 數值　·　淹沒的格子 = <b>≤ 水位的數</b></p>
+            <p>水位越高，淹的格子越多。</p></div>
+          <p class="status" style="margin-top:10px">拖曳地形：左右旋轉、上下傾斜</p>
+        </div>`);
+        const t = terrain(cv, { level: S.answer, mat });
+        const win = panel.querySelector('input'), wout = panel.querySelector('output');
+        const upd = () => {
+          const v = +win.value, c = count(mat, v);
+          wout.textContent = v; panel.querySelector('.cnt').textContent = c;
+          t.set(v);
+        };
+        win.addEventListener('input', upd);
+        panel.querySelector('[data-reset]').addEventListener('click', () => t.reset());
+        upd();
+        add(body, `<div class="takeaway" style="top:626px">問題變成：<b>找最低的水位，讓淹沒格數 ≥ k</b>。水位越高淹越多 → 可以<b>二元搜尋</b>水位。</div>`);
+      } },
+
+    /* 9 思路二：二元搜尋水位 ---------------------------------------------------- */
+    { phase: 'phase-three', section: '03 · 思路二：二元搜尋', title: '二元搜尋水位：每一輪把範圍砍一半',
+      render(body) {
+        const S = window.STATE, mat = S.mat, lo0 = mat[0][0], hi0 = S.max;
+        const svg = add(body, `<svg class="abs" style="${box(60, 118, 1160, 104)}" viewBox="0 0 1160 104"></svg>`);
+        const tcard = add(body, `<div class="native-card abs" style="${box(60, 236, 700, 372)};padding:10px 16px">
+          <table class="tbl"><thead><tr><th>輪</th><th>low</th><th>high</th><th>mid（水位）</th><th>count(mid)</th><th>判斷</th></tr></thead><tbody></tbody></table></div>`);
+        const panel = add(body, `<div class="abs" style="${box(790, 236, 430)}">
+          <div class="native-card"><div class="ctrl"><label for="k9">k</label><input id="k9" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="step">下一輪 →</button><button class="btn" data-a="all">全部</button><button class="btn" data-a="reset">重設</button></div></div>
+          <div class="native-card tone-teal" style="margin-top:12px"><h2>規則</h2>
+            <p><span class="hl-water">count ≥ k</span>：夠了 → high = mid</p>
+            <p><span class="hl-red">count &lt; k</span>：不夠 → low = mid + 1</p></div>
+          <div class="native-card tone-gold res" style="margin-top:12px"><h2>結果</h2><p class="rtext">按「下一輪」開始</p></div>
+        </div>`);
+        const inp = panel.querySelector('input'), tb = tcard.querySelector('tbody');
+        let tr, k = 0;
+        const X = (v) => 30 + (v - lo0) / (hi0 - lo0) * 1100;
+        function line(row) {
+          const lo = row ? row.low : lo0, hi = row ? row.high : hi0;
+          let ticks = '';
+          for (let v = lo0; v <= hi0; v++) ticks += `<line x1="${X(v)}" x2="${X(v)}" y1="58" y2="${v % 10 === 0 || v === lo0 || v === hi0 ? 68 : 63}" stroke="#94a3b8"/>${v % 10 === 0 || v === lo0 || v === hi0 ? `<text x="${X(v)}" y="86" font-size="14" fill="#60708a" text-anchor="middle">${v}</text>` : ''}`;
+          const ans = S.answer;
+          svg.innerHTML = `<line x1="${X(lo0)}" x2="${X(hi0)}" y1="58" y2="58" stroke="#94a3b8" stroke-width="2"/>${ticks}
+            <rect x="${X(lo) - 8}" y="40" width="${X(hi) - X(lo) + 16}" height="18" rx="6" fill="#0b9d98" opacity=".25"/>
+            <text x="${X(lo)}" y="32" font-size="15" font-weight="800" fill="#087e79" text-anchor="middle">low ${lo}</text>
+            <text x="${X(hi)}" y="${lo === hi ? 104 : 32}" font-size="15" font-weight="800" fill="#087e79" text-anchor="middle">${lo === hi ? '' : 'high ' + hi}</text>
+            ${row && row.mid != null ? `<path d="M ${X(row.mid)} 60 l -8 -18 h 16 z" fill="#f39a42"/><text x="${X(row.mid)}" y="102" font-size="15" font-weight="800" fill="#c26a12" text-anchor="middle">mid ${row.mid}</text>` : ''}
+            <circle cx="${X(ans)}" cy="58" r="4" fill="#a37812"/>`;
+        }
+        function reset() {
+          const kk = +inp.value; S.k = kk; panel.querySelector('output').textContent = kk;
+          tr = binaryTrace(mat, kk); k = 0; tb.innerHTML = '';
+          tk.innerHTML = `${S.n}×${S.n}、k = ${kk}：<b>${tr.rows.length - 1} 輪</b>就收斂。每一輪用<b>爬樓梯</b>數一次 count(mid)，O(n)`;
+          panel.querySelector('.rtext').textContent = '按「下一輪」開始'; line(null);
+        }
+        function step() {
+          if (k >= tr.rows.length) return false;
+          const r = tr.rows[k++];
+          if (r.go === 'done') {
+            tb.insertAdjacentHTML('beforeend', `<tr class="ans new"><td>—</td><td>${r.low}</td><td>${r.high}</td><td colspan="3">收斂，答案是 ${r.low}</td></tr>`);
+            panel.querySelector('.rtext').innerHTML = `<span style="font-size:30px;font-weight:800;color:#a37812">${r.low}</span>　${k - 1} 輪收斂，low = high 停止`;
+            line(r);
+          } else {
+            tb.insertAdjacentHTML('beforeend', `<tr class="new"><td>${k}</td><td>${r.low}</td><td>${r.high}</td><td><b>${r.mid}</b></td><td>${r.c}</td><td class="${r.go === 'down' ? 'go-down' : 'go-up'}">${r.go === 'down' ? '≥ k，往下調' : '&lt; k，往上調'}</td></tr>`);
+            line(r);
+            panel.querySelector('.rtext').textContent = `第 ${k} 輪：水位 ${r.mid} 淹了 ${r.c} 格`;
+          }
+          return k < tr.rows.length;
+        }
+        inp.addEventListener('input', reset);
+        panel.querySelector('[data-a=step]').addEventListener('click', step);
+        panel.querySelector('[data-a=all]').addEventListener('click', () => { while (step()); });
+        panel.querySelector('[data-a=reset]').addEventListener('click', reset);
+        const tk = add(body, `<div class="takeaway" style="top:626px"></div>`);
+        reset();
+      } },
+
+
     /* 10 思路二：程式碼與複雜度 ------------------------------------------------- */
     { phase: 'phase-three', section: '04 · 思路二：程式碼', title: '二元搜尋 + 爬樓梯：程式碼與複雜度',
       render(body) {
@@ -639,7 +639,7 @@ class Solution:
         add(body, `<div class="native-card abs" data-lab="leetcode" style="${box(60, 452, 1160, 160)};padding:6px 16px">
           <table class="tbl">
             <tr><th></th><th>Runtime</th><th>Memory</th><th>時間複雜度</th><th>空間複雜度</th></tr>
-            <tr><td><b>思路一：Min-Heap</b></td><td>26 ms（贏過 28.71%）</td><td>22.96 MB（贏過 40.20%）</td><td>O(n + k log n)</td><td>O(n)</td></tr>
+            <tr><td><b>思路一：Min-Heap</b></td><td>26 ms（贏過 28.19%）</td><td>22.96 MB（贏過 38.94%）</td><td>O(n + k log n)</td><td>O(n)</td></tr>
             <tr><td><b>思路二：二元搜尋 + 爬樓梯</b></td><td class="hl-teal">0 ms（贏過 100%）</td><td class="hl-teal">22.69 MB（贏過 95.00%）</td><td>O(n log R)</td><td>O(1)</td></tr>
           </table></div>`);
         add(body, `<div class="takeaway" style="top:620px">Runtime <b>26 ms → 0 ms</b>（不到 1 ms）；記憶體差不多，因為 Min-Heap 最多只多存 n = 300 個元素。</div>`);
