@@ -202,15 +202,17 @@
         add(body, `<span class="cover-kicker">高等演算法 · 期末報告</span>`);
         add(body, `<h1 class="cover-title">Kth Smallest Element in a Sorted Matrix</h1>`);
         add(body, `<p class="cover-zh">有序矩陣中第 K 小的元素</p>`);
-        add(body, `<div class="cover-meta"><span class="lc">LeetCode 378</span><span class="tag">Medium</span><span>Min-Heap</span><span>二元搜尋</span><span>報告人：李郅陞</span></div>`);
-        const g = makeGrid(window.STATE.mat, { c: 46, g: 5, axes: false });
+        add(body, `<p class="cover-name">報告人：李郅陞</p>`);
+        add(body, `<div class="cover-meta"><span class="lc">LeetCode 378</span><span class="tag">Medium</span><span>Min-Heap</span><span>二元搜尋</span></div>`);
+        const mat = window.STATE.mat, n = mat.length, lo = mat[0][0], hi = mat[n - 1][n - 1];
+        const g = makeGrid(mat, { c: 46, g: 5, axes: false });
         g.style.position = 'absolute'; g.style.left = '770px'; g.style.top = '160px';
         body.appendChild(g);
-        add(body, `<p class="cover-cap">滑過格子：比它小或相等的格子會一起亮起來</p>`);
-        g.each((el, i, j, v) => {
-          el.addEventListener('mouseenter', () => g.each((e2, a, b, w) => e2.className = 'mcell' + (w < v ? ' wet' : w === v ? ' eq' : '')));
-          el.addEventListener('mouseleave', () => g.each((e2) => e2.className = 'mcell'));
-        });
+        // 依數值上淡淡的底色：低 = 藍、中間 = 淡紫灰、高 = 紅（RGB 內插，不會經過綠和黃）
+        const stops = [[196, 218, 250], [238, 232, 244], [250, 196, 188]];
+        const tint = (t) => { const [a, b, u] = t < 0.5 ? [stops[0], stops[1], t * 2] : [stops[1], stops[2], t * 2 - 1];
+          return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * u)).join(',')})`; };
+        g.each((el, i, j, v) => { const c = tint((v - lo) / (hi - lo || 1)); el.style.background = c; el.style.borderColor = c; });
       } },
 
     /* 2 題目（LeetCode 原始畫面） --------------------------------------------- */
