@@ -77,11 +77,18 @@
   }
 
   /** 計時播放器 */
-  function player(stepFn, ms = 650) {
+  /** 自動播放：整段播完大約 TOTAL 毫秒，每一步的間隔 = 總長 / 剩下的步數，
+      再限制在 120～800 ms 之間（步數少時不會太快、步數多時不會拖太久） */
+  const PLAY_TOTAL = 6000, STEP_MIN = 120, STEP_MAX = 800;
+  function player(stepFn, remaining) {
     let t = null;
     const api = {
       get on() { return !!t; },
-      start() { if (t) return; t = setInterval(() => { if (!stepFn()) api.stop(); }, ms); api.onchange && api.onchange(); },
+      start() {
+        if (t) return;
+        const ms = Math.max(STEP_MIN, Math.min(STEP_MAX, PLAY_TOTAL / Math.max(1, remaining())));
+        t = setInterval(() => { if (!stepFn()) api.stop(); }, ms); api.onchange && api.onchange();
+      },
       stop() { clearInterval(t); t = null; api.onchange && api.onchange(); },
       toggle() { t ? api.stop() : api.start(); }
     };
@@ -290,7 +297,7 @@
         </div>`);
         const inp = panel.querySelector('input'), log = panel.querySelector('.log'), cands = panel.querySelector('.cands');
         let ptr, taken, last;
-        const pl = player(() => step(), 450);
+        const pl = player(() => step(), () => +inp.value - taken.length);
         const playBtn = panel.querySelector('[data-a=play]');
         pl.onchange = () => { playBtn.textContent = pl.on ? '⏸ 暫停' : '▶ 自動播放'; };
         const nextMin = () => { let best = -1; for (let i = 0; i < N; i++) if (ptr[i] < N && (best < 0 || M[i][ptr[i]] < M[best][ptr[best]])) best = i; return best; };
@@ -551,7 +558,7 @@ class Solution:
         </div>`);
         const inp = panel.querySelector('input'), log = panel.querySelector('.log');
         let steps = [], k = 0;
-        const pl = player(() => step(), 600);
+        const pl = player(() => step(), () => steps.length - k);
         const playBtn = panel.querySelector('[data-a=play]');
         pl.onchange = () => { playBtn.textContent = pl.on ? '⏸ 暫停' : '▶ 自動播放'; };
         function reset() {
