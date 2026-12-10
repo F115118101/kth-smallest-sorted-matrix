@@ -77,16 +77,16 @@
   }
 
   /** 計時播放器 */
-  /** 自動播放：整段播完大約 TOTAL 毫秒，每一步的間隔 = 總長 / 剩下的步數，
-      再限制在 120～800 ms 之間（步數少時不會太快、步數多時不會拖太久） */
-  const PLAY_TOTAL = 6000, STEP_MIN = 120, STEP_MAX = 800;
+  /** 自動播放：整段 PLAY_TOTAL 毫秒播完，每一步的間隔 = 總長 / 剩下的步數；
+      步數很少時每步最多 STEP_MAX，免得一步停太久 */
+  const PLAY_TOTAL = 3000, STEP_MAX = 800;
   function player(stepFn, remaining) {
     let t = null;
     const api = {
       get on() { return !!t; },
       start() {
         if (t) return;
-        const ms = Math.max(STEP_MIN, Math.min(STEP_MAX, PLAY_TOTAL / Math.max(1, remaining())));
+        const ms = Math.min(STEP_MAX, PLAY_TOTAL / Math.max(1, remaining()));
         t = setInterval(() => { if (!stepFn()) api.stop(); }, ms); api.onchange && api.onchange();
       },
       stop() { clearInterval(t); t = null; api.onchange && api.onchange(); },
