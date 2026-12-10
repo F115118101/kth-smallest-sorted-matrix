@@ -202,8 +202,7 @@
         add(body, `<span class="cover-kicker">高等演算法 · 期末報告</span>`);
         add(body, `<h1 class="cover-title">Kth Smallest Element in a Sorted Matrix</h1>`);
         add(body, `<p class="cover-zh">有序矩陣中第 K 小的元素</p>`);
-        add(body, `<p class="cover-sub">把矩陣想成一片 3D 地形、往裡面放水：<br>「第 k 小」就是「讓淹沒格數 ≥ k 的最低水位」。</p>`);
-        add(body, `<div class="cover-meta"><span class="lc">LeetCode 378</span><span class="tag">Medium</span><span>Min-Heap</span><span>二元搜尋</span><span>報告人：＿＿＿＿</span></div>`);
+        add(body, `<div class="cover-meta"><span class="lc">LeetCode 378</span><span class="tag">Medium</span><span>Min-Heap</span><span>二元搜尋</span><span>報告人：李郅陞</span></div>`);
         const g = makeGrid(window.STATE.mat, { c: 46, g: 5, axes: false });
         g.style.position = 'absolute'; g.style.left = '770px'; g.style.top = '160px';
         body.appendChild(g);
