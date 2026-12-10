@@ -359,12 +359,13 @@
           panel.querySelector('[data-a=pop]').disabled = !a.length;
         }
         function reset() {
-          a = [9, 5, 7, 1, 8, 3]; hot = new Set();
+          const col = window.STATE.mat.map((r) => r[0]);   // 矩陣第 0 欄 = 每一列最小的，也就是思路一一開始放進 heap 的 n 個數
+          a = col.slice(); hot = new Set();
           for (let p = (a.length >> 1) - 1; p >= 0; p--) { let i = p; for (;;) { let m = i; const l = 2 * i + 1, r = l + 1; if (l < a.length && a[l] < a[m]) m = l; if (r < a.length && a[r] < a[m]) m = r; if (m === i) break; swap(i, m); i = m; } }
-          msg.innerHTML = 'heapify [9, 5, 7, 1, 8, 3] → 最小的 1 跑到頂端'; draw();
+          msg.innerHTML = `heapify 第 0 欄 [${col.join(', ')}] → 最小的 ${a[0]} 在頂端`; draw();
         }
         panel.querySelector('[data-a=push]').addEventListener('click', () => {
-          let v; do { v = 1 + Math.floor(Math.random() * 30); } while (a.includes(v));
+          const v = 1 + Math.floor(Math.random() * window.STATE.max);
           a.push(v); let i = a.length - 1, n = 0; hot = new Set([i]);
           while (i > 0) { const p = (i - 1) >> 1; if (a[p] <= a[i]) break; swap(i, p); i = p; n++; hot.add(i); }
           msg.innerHTML = `push <b>${v}</b>：放到最後，往上換了 <b>${n}</b> 次`; draw();
