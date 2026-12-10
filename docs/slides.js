@@ -274,7 +274,7 @@
           const f = html(`<div class="row-frame" style="top:${i * P - 4}px;height:${g.c + 8}px"></div>`);
           g.appendChild(f); return f;
         });
-        add(body, `<div class="legend abs" style="${box(88, 630, 500)}"><span><i style="background:#2f7be0"></i>已取出</span><span><i style="background:#fff3cd;border-color:#c99a27"></i>候選（每列最左邊）</span><span><i style="background:#f6c445"></i>下一個要取的</span><span><i style="background:#fff;border:2.5px solid #8b2d58"></i>同一列（還沒取的）</span></div>`);
+        add(body, `<div class="legend abs" style="${box(60, 630, 560)};gap:12px;white-space:nowrap;flex-wrap:nowrap"><span><i style="background:#2f7be0"></i>已取出</span><span><i style="background:#fff3cd;border-color:#c99a27"></i>候選（每列最左邊）</span><span><i style="background:#f6c445"></i>下一個要取的</span><span><i style="background:#fff;border:2.5px solid #8b2d58"></i>同一列（還沒取的）</span></div>`);
         const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
           <div class="native-card">
             <div class="ctrl"><label for="k3">k</label><input id="k3" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
