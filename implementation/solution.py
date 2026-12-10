@@ -10,12 +10,12 @@ from typing import List
 
 
 class BinarySearchSolution:
-    """思路二：二元搜尋水位 + 爬階梯。時間 O(n log R)，空間 O(1)。"""
+    """思路二：二元搜尋水位 + 爬樓梯。時間 O(n log R)，空間 O(1)。"""
 
     def kthSmallest(self, matrix: List[List[int]], k: int) -> int:
         n = len(matrix)
 
-        def count(val):              # 走階梯：算 ≤ val 的個數
+        def count(val):              # 爬樓梯：算 ≤ val 的個數
             c = 0
             i, j = n - 1, 0          # 從左下角出發
             while i >= 0 and j < n:
@@ -93,7 +93,7 @@ def test() -> None:
 
 
 def bench() -> None:
-    print(f"{'n':>4} {'k':>7} {'二元搜尋 (ms)':>11} {'Heap (ms)':>11}")
+    print(f"{'n':>4} {'k':>7} {'二元搜尋 (ms)':>11} {'Min-Heap (ms)':>11}")
     for n in (50, 100, 200, 300):
         mat = random_sorted_matrix(n)
         for k in (n, n * n):
