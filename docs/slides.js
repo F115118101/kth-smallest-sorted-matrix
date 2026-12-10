@@ -600,13 +600,19 @@ class Solution:
       } },
 
 
-    /* 12 瀏覽器實測 ---------------------------------------------------------- */
+    /* 12 執行時間比較 ---------------------------------------------------------- */
     { phase: 'phase-four', section: '05 · 比較', title: 'n 變大時：最壞情況 k = n² 的執行時間',
       render(body) {
         const svg = add(body, `<svg class="abs" style="${box(60, 112, 1160, 500)}" viewBox="0 0 1160 500"></svg>`);
         add(body, `<div class="takeaway" style="top:626px">Min-Heap 要 pop n² 次，接近 O(n² log n) 往上翹；二元搜尋是 O(n log R)，<b>幾乎是一條直線</b>。</div>`);
-        let alive = true; onLeave(() => { alive = false; });
-        const NS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];
+        // 預先量好的結果（Node.js 22，同一份 algo.js，k = n²，隨機排序矩陣，取 3 次中位數）
+        const DATA = [
+          { n: 100, t1: 0.008, t2: 0.9 }, { n: 200, t1: 0.017, t2: 3.9 }, { n: 300, t1: 0.024, t2: 9.6 },
+          { n: 400, t1: 0.032, t2: 18.5 }, { n: 500, t1: 0.039, t2: 29.7 }, { n: 600, t1: 0.047, t2: 45.9 },
+          { n: 700, t1: 0.055, t2: 66.9 }, { n: 800, t1: 0.062, t2: 95.0 }, { n: 900, t1: 0.071, t2: 128.1 },
+          { n: 1000, t1: 0.079, t2: 168.5 }
+        ];
+        const NS = DATA.map((d) => d.n);
         function chart(res, status) {
           const W = 1160, H = 500, pad = { l: 72, r: 30, t: 24, b: 54 };
           const ymax = Math.max(1, ...res.flatMap((r) => [r.t1, r.t2])) * 1.1;
@@ -625,18 +631,7 @@ class Solution:
             <text x="${W - pad.r}" y="${pad.t + 16}" text-anchor="end" font-size="14" fill="#94a3b8">${status}</text>`;
           svg.innerHTML = s;
         }
-        const time = (fn) => { let reps = 0; const t0 = performance.now(); do { fn(); reps++; } while (performance.now() - t0 < 30 && reps < 100); return (performance.now() - t0) / reps; };
-        (async () => {
-          const res = [];
-          chart(res, '計算中…');
-          for (const n of NS) {
-            await new Promise((r) => setTimeout(r, 30));
-            if (!alive) return;
-            const mat = window.ALGO.randomSortedMatrix(n, 1e6), k = n * n;
-            res.push({ n, t1: time(() => window.ALGO.method1(mat, k)), t2: time(() => window.ALGO.method2(mat, k)) });
-            chart(res, n < 1000 ? `計算中… n = ${n}` : '');
-          }
-        })();
+        chart(DATA, '');
       } },
 
     /* 13 結論 ---------------------------------------------------------------- */
