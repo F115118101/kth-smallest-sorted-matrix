@@ -101,7 +101,7 @@ code,.mono{font-family:Consolas,"Cascadia Mono",monospace}
 .cover-kicker{position:absolute;left:80px;top:92px;font-size:var(--fs-label);letter-spacing:.18em;font-weight:800;color:var(--teal)}
 .cover-title{position:absolute;left:80px;top:130px;width:640px;margin:0;font-size:54px;line-height:1.12;font-weight:800;color:var(--ink)}
 .cover-zh{position:absolute;left:80px;top:328px;margin:0;font-size:30px;font-weight:750;color:#3c4d6b}
-.cover-name{position:absolute;left:80px;top:388px;margin:0;font-size:22px;font-weight:700;color:#52637c}
+.cover-name{position:absolute;left:80px;top:384px;margin:0;font-size:18px;font-weight:600;color:#60708a}
 .cover-meta{position:absolute;left:80px;top:560px;display:flex;gap:12px;flex-wrap:wrap}
 .cover-meta span{padding:7px 16px;border-radius:22px;background:#eef3f9;color:#3c5576;font-size:var(--fs-label);font-weight:700}
 .cover-meta span.tag{background:#fff3cd;color:#8a6100}
