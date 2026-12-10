@@ -141,3 +141,14 @@ code,.mono{font-family:Consolas,"Cascadia Mono",monospace}
 
 /* P3：每一列一組的外框，取出元素後往右縮 */
 .row-frame{position:absolute;border:2.5px solid #8b2d58;border-radius:12px;pointer-events:none;transition:left .35s ease,width .35s ease,opacity .35s}
+
+/* 思路分隔頁 */
+.divider-num{position:absolute;right:70px;top:40px;font-size:460px;line-height:1;font-weight:900;opacity:.08}
+.divider-num.phase-two,.divider-sub.phase-two{color:#8b2d58}
+.divider-num.phase-three,.divider-sub.phase-three{color:#38602a}
+.divider-title{position:absolute;left:80px;top:170px;margin:0;font-size:84px;line-height:1.1;font-weight:850;color:var(--ink)}
+.divider-sub{position:absolute;left:84px;top:290px;margin:0;font-size:40px;font-weight:800}
+.divider-desc{position:absolute;left:84px;top:380px;width:820px;margin:0;font-size:24px;line-height:1.6;color:#3c4d6b}
+.divider-steps{position:absolute;left:84px;top:500px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.divider-steps span{padding:7px 16px;border-radius:22px;background:#eef3f9;color:#3c5576;font-size:var(--fs-label);font-weight:700}
+.divider-steps span+span::before{content:'→';margin:0 12px 0 -4px;color:#94a3b8}

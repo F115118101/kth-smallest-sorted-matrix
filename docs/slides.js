@@ -268,7 +268,20 @@
           <li>n ≤ 300，數值 −10⁹ ~ 10⁹</li></ul></div>`);
       } },
 
-    /* 3 思路一：從最小的開始數，每列一個指針 ------------------------------------------ */
+    /* 3 思路分隔頁：思路一 -------------------------------------------------- */
+    { phase: 'phase-two', section: '02 · 思路一', title: '思路一：正向思考', cover: true,
+      render(body) {
+        add(body, `<div class="cover-bg"></div>`);
+        add(body, `<div class="slide-top-rule phase-two"></div>`);
+        add(body, `<span class="divider-num phase-two">1</span>`);
+        add(body, `<span class="cover-kicker">02 · 思路一</span>`);
+        add(body, `<h1 class="divider-title">思路一</h1>`);
+        add(body, `<p class="divider-sub phase-two">正向思考</p>`);
+        add(body, `<p class="divider-desc">從最小的開始，<b>一個一個數</b>，數到第 k 個就是答案。</p>`);
+        add(body, `<div class="divider-steps"><span>每列一個指針</span><span>Min-Heap</span><span>程式碼與複雜度</span></div>`);
+      } },
+
+    /* 4 思路一：從最小的開始數，每列一個指針 ------------------------------------------ */
     { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: '從最小的開始數：每一列都從最左邊取',
       render(body) {
         const S = window.STATE, M = S.mat, N = S.n;
@@ -336,7 +349,7 @@
         reset();
       } },
 
-    /* 4 思路一：什麼是 Min-Heap ---------------------------------------------- */
+    /* 5 思路一：什麼是 Min-Heap ---------------------------------------------- */
     { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: '先認識 Min-Heap：最小的永遠在最上面',
       render(body) {
         const card = add(body, `<div class="native-card abs" style="${box(60, 118, 620, 490)};padding:12px 16px">
@@ -388,7 +401,7 @@
         add(body, `<div class="takeaway" style="top:626px">思路一要「一直取最小」：交給 Min-Heap，每次只要 <b>O(log n)</b>。</div>`);
       } },
 
-    /* 5 思路一：程式碼與複雜度 ------------------------------------------------- */
+    /* 6 思路一：程式碼與複雜度 ------------------------------------------------- */
     { phase: 'phase-two', section: '02 · 思路一：Min-Heap', title: 'Min-Heap 程式碼與複雜度',
       render(body) {
         framedCode(body, `
@@ -409,7 +422,20 @@ class Solution:
         add(body, `<div class="takeaway" style="top:560px">時間 <b>O(n + k log n)</b>，最壞 k = n² → O(n² log n)　·　空間 <b>O(n)</b></div>`);
       } },
 
-    /* 6 思路二：用數值反推 k --------------------------------------------------- */
+    /* 7 思路分隔頁：思路二 -------------------------------------------------- */
+    { phase: 'phase-three', section: '03 · 思路二', title: '思路二：逆向思考', cover: true,
+      render(body) {
+        add(body, `<div class="cover-bg"></div>`);
+        add(body, `<div class="slide-top-rule phase-three"></div>`);
+        add(body, `<span class="divider-num phase-three">2</span>`);
+        add(body, `<span class="cover-kicker">03 · 思路二</span>`);
+        add(body, `<h1 class="divider-title">思路二</h1>`);
+        add(body, `<p class="divider-sub phase-three">逆向思考</p>`);
+        add(body, `<p class="divider-desc">不直接找第 k 個：<b>先給一個數值 v</b>，反推它是第幾小，再調整 v。</p>`);
+        add(body, `<div class="divider-steps"><span>用數值反推 k</span><span>爬樓梯</span><span>倒水</span><span>二元搜尋</span><span>程式碼與複雜度</span></div>`);
+      } },
+
+    /* 8 思路二：用數值反推 k --------------------------------------------------- */
     { phase: 'phase-three', section: '03 · 思路二：觀察', title: '反過來想：給一個數值 v，它是第幾小？',
       render(body) {
         const S = window.STATE;
@@ -446,7 +472,7 @@ class Solution:
         draw();
       } },
 
-    /* 7 思路二：爬樓梯 ------------------------------------------------------- */
+    /* 9 思路二：爬樓梯 ------------------------------------------------------- */
     { phase: 'phase-three', section: '03 · 思路二：爬樓梯', title: '邊界是樓梯形：沿著樓梯數 ≤ v 有幾個',
       render(body) {
         const S = window.STATE, mat = S.mat, n = S.n;
@@ -511,7 +537,7 @@ class Solution:
       } },
 
 
-    /* 8 思路二：放水 --------------------------------------------------------- */
+    /* 10 思路二：放水 --------------------------------------------------------- */
     { phase: 'phase-three', section: '03 · 思路二：放水', title: '把數值當高度，往矩陣裡倒水',
       render(body) {
         const S = window.STATE, mat = S.mat, top = S.max + 1;
@@ -541,7 +567,7 @@ class Solution:
         add(body, `<div class="takeaway" style="top:626px">問題變成：<b>找最低的水位，讓淹沒格數 ≥ k</b>。水位越高淹越多 → 可以<b>二元搜尋</b>水位。</div>`);
       } },
 
-    /* 9 思路二：二元搜尋水位 ---------------------------------------------------- */
+    /* 11 思路二：二元搜尋水位 ---------------------------------------------------- */
     { phase: 'phase-three', section: '03 · 思路二：二元搜尋', title: '二元搜尋水位：每一輪把範圍砍一半',
       render(body) {
         const S = window.STATE, mat = S.mat, lo0 = mat[0][0], hi0 = S.max;
@@ -600,7 +626,7 @@ class Solution:
       } },
 
 
-    /* 10 思路二：程式碼與複雜度 ------------------------------------------------- */
+    /* 12 思路二：程式碼與複雜度 ------------------------------------------------- */
     { phase: 'phase-three', section: '04 · 思路二：程式碼', title: '二元搜尋 + 爬樓梯：程式碼與複雜度',
       render(body) {
         framedCode(body, `
@@ -632,7 +658,7 @@ class Solution:
         add(body, `<div class="takeaway" style="top:630px">時間 O(n) × log R = <b>O(n log R)</b>　·　空間 <b>O(1)</b>（只用幾個變數）</div>`);
       } },
 
-    /* 11 LeetCode 成績 ------------------------------------------------------- */
+    /* 13 LeetCode 成績 ------------------------------------------------------- */
     { phase: 'phase-four', section: '05 · 比較', title: 'LeetCode 實測：二元搜尋比 Min-Heap 快',
       source: '截圖：LeetCode 提交結果（Python）',
       render(body) {
@@ -648,7 +674,7 @@ class Solution:
       } },
 
 
-    /* 12 執行時間比較 ---------------------------------------------------------- */
+    /* 14 執行時間比較 ---------------------------------------------------------- */
     { phase: 'phase-four', section: '05 · 比較', title: 'n 變大時：最壞情況 k = n² 的執行時間',
       render(body) {
         const svg = add(body, `<svg class="abs" style="${box(60, 112, 1160, 500)}" viewBox="0 0 1160 500"></svg>`);
@@ -682,7 +708,7 @@ class Solution:
         chart(DATA, '');
       } },
 
-    /* 13 結論 ---------------------------------------------------------------- */
+    /* 15 結論 ---------------------------------------------------------------- */
     { phase: 'phase-four', section: '06 · 結論', title: '結論',
       render(body) {
         add(body, `<div class="abs" style="${box(60, 125, 1160)};display:grid;grid-template-columns:1fr 1fr;gap:18px">
@@ -701,7 +727,7 @@ class Solution:
           </ul></div>`);
       } },
 
-    /* 14 參考文獻 ------------------------------------------------------------ */
+    /* 16 參考文獻 ------------------------------------------------------------ */
     { phase: 'phase-four', section: '07 · 參考文獻', title: '參考文獻',
       render(body) {
         add(body, `<div class="native-card abs" style="${box(60, 135, 1160)};padding:24px 30px"><ol class="ref-list">
