@@ -160,6 +160,31 @@
       const ja = P(n / 2, -1.5, 0), ia = P(-1.5, n / 2, 0);
       ctx.font = `bold ${Math.round(W / 42)}px "Microsoft JhengHei",sans-serif`;
       ctx.fillText('欄 j', ja.X, ja.Y + 6); ctx.fillText('列 i', ia.X, ia.Y + 6);
+      // 垂直的數值軸：放在畫面最左邊的那個角，稍微往外移，畫在最上層
+      const cs = [[0, 0], [n, 0], [n, n], [0, n]].map(([x, y]) => ({ x, y, p: P(x, y, 0) }));
+      const c = cs.reduce((u, w) => (w.p.X < u.p.X ? w : u));
+      const ax = c.x + (c.x - half) * 0.14, ay = c.y + (c.y - half) * 0.14;
+      const step = maxV > 100 ? 20 : maxV > 50 ? 10 : 5, fs = Math.round(W / 50);
+      const b0 = P(ax, ay, 0), b1 = P(ax, ay, maxV);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(b0.X, b0.Y); ctx.lineTo(b1.X, b1.Y); ctx.stroke();
+      ctx.font = `${fs}px "Microsoft JhengHei",sans-serif`; ctx.textAlign = 'right'; ctx.fillStyle = '#60708a'; ctx.lineWidth = 2;
+      for (let t = 0; t <= maxV; t += step) {
+        const q = P(ax, ay, t);
+        ctx.beginPath(); ctx.moveTo(q.X - 10, q.Y); ctx.lineTo(q.X, q.Y); ctx.stroke();
+        ctx.fillText(t, q.X - 16, q.Y + fs * 0.35);
+      }
+      ctx.font = `bold ${fs}px "Microsoft JhengHei",sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText('數值', b1.X, b1.Y - fs);
+      if (v > 0) {
+        const q = P(ax, ay, v);
+        ctx.fillStyle = '#2160c0';
+        ctx.beginPath(); ctx.moveTo(q.X + 2, q.Y); ctx.lineTo(q.X + 20, q.Y - 11); ctx.lineTo(q.X + 20, q.Y + 11); ctx.closePath(); ctx.fill();
+        ctx.textAlign = 'left'; ctx.font = `bold ${fs}px "Microsoft JhengHei",sans-serif`;
+        const label = `水位 ${v}`, tw = ctx.measureText(label).width, bx = q.X + 24, bh = fs * 1.5;
+        ctx.beginPath(); ctx.roundRect(bx, q.Y - bh / 2, tw + 20, bh, bh / 2); ctx.fillStyle = '#2160c0'; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillText(label, bx + 10, q.Y + fs * 0.35);
+      }
     }
     // 拖曳旋轉
     let drag = null;
@@ -367,7 +392,7 @@ class Solution:
         const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
           <div class="native-card">
             <div class="ctrl"><label for="k6">k</label><input id="k6" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
-            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="k">🎲 隨機 k</button></div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="k">隨機 k</button></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:16px">
               <span style="font-size:var(--fs-body)">第 <b class="kk">${S.k}</b> 小 =</span><b class="ans" style="font-size:44px;color:#a37812;line-height:1"></b></div>
             <p class="dup" style="margin-top:8px;color:#60708a;font-size:16px;min-height:22px"></p>
