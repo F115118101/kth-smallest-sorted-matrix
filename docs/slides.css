@@ -138,3 +138,6 @@ code,.mono{font-family:Consolas,"Cascadia Mono",monospace}
 .cbadge{padding:12px 18px}
 .cbadge b{display:block;font-size:28px;line-height:1.2;font-weight:800;font-family:Consolas,"Cascadia Mono","Microsoft JhengHei",monospace}
 .cbadge p{margin-top:4px;font-size:var(--fs-label);color:#40516c}
+
+/* P3：每一列一組的外框，取出元素後往右縮 */
+.row-frame{position:absolute;border:2.5px solid #8b2d58;border-radius:12px;pointer-events:none;transition:left .35s ease,width .35s ease,opacity .35s}

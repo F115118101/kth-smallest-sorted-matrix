@@ -268,7 +268,13 @@
         const g = makeGrid(M, { c: 50, g: 5 });
         g.style.position = 'absolute'; g.style.left = '110px'; g.style.top = '172px';
         body.appendChild(g);
-        add(body, `<div class="legend abs" style="${box(88, 630, 480)}"><span><i style="background:#2f7be0"></i>已取出</span><span><i style="background:#fff3cd;border-color:#c99a27"></i>候選（每列最左邊）</span><span><i style="background:#f6c445"></i>下一個要取的</span></div>`);
+        // 每一列框起來 = 一組排好序的串列；框只包住「還沒取出」的部分，取掉一個就往右縮一格
+        const P = g.c + g.g;
+        const frames = Array.from({ length: N }, (_, i) => {
+          const f = html(`<div class="row-frame" style="top:${i * P - 4}px;height:${g.c + 8}px"></div>`);
+          g.appendChild(f); return f;
+        });
+        add(body, `<div class="legend abs" style="${box(88, 630, 500)}"><span><i style="background:#2f7be0"></i>已取出</span><span><i style="background:#fff3cd;border-color:#c99a27"></i>候選（每列最左邊）</span><span><i style="background:#f6c445"></i>下一個要取的</span><span><i style="background:#fff;border:2.5px solid #8b2d58"></i>同一列（還沒取的）</span></div>`);
         const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
           <div class="native-card">
             <div class="ctrl"><label for="k3">k</label><input id="k3" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
@@ -292,6 +298,10 @@
           const nx = taken.length < +inp.value ? nextMin() : -1;
           g.each((el, i, j) => {
             el.className = 'mcell' + (j < ptr[i] ? ' wet' : j === ptr[i] ? (i === nx ? ' eq' : ' inheap') : ' dim') + (last && last[0] === i && last[1] === j ? ' cur' : '');
+          });
+          frames.forEach((f, i) => {
+            const left = ptr[i] * P - 4, w = (N - ptr[i]) * P - g.g + 8;
+            f.style.left = left + 'px'; f.style.width = Math.max(0, w) + 'px'; f.style.opacity = ptr[i] < N ? 1 : 0;
           });
           cands.innerHTML = ptr.map((p, i) => `<div style="text-align:center;padding:5px 0;border-radius:8px;font-weight:800;font-size:19px;${p < N ? (i === nx ? 'background:#f6c445;color:#3f2d00' : 'background:#fff3cd;color:#6b4c00') : 'background:#f1f5fa;color:#94a3b8'}">${p < N ? M[i][p] : '—'}<small style="display:block;font-size:12px;font-weight:500;color:#60708a">列 ${i}</small></div>`).join('');
         }
