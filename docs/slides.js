@@ -107,14 +107,15 @@
   /* ---------- 3D 地形（canvas） ---------- */
   function terrain(canvas, opts) {
     const W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d');
-    const view = { th: 225 * Math.PI / 180, tilt: 0.56 };
+    // 預設俯視（el = 90°），方向和二維格子一樣：欄 j 往右、列 i 往下；拖曳可以旋轉、傾斜
+    const TOP = { th: 0, el: Math.PI / 2 }, view = { ...TOP };
     const mat = opts.mat || M, n = mat.length, half = n / 2, maxV = mat[n - 1][n - 1] + 1;
     const s = W / 15.2, hs = H / 2.5 / maxV, ox = W / 2, oy = H * 0.54;
     let level = opts.level;
     function P(x, y, z) {
       const dx = x - half, dy = y - half, c = Math.cos(view.th), sn = Math.sin(view.th);
       const xr = dx * c - dy * sn, yr = dx * sn + dy * c;
-      return { X: ox + xr * s, Y: oy + yr * s * view.tilt - z * hs * (1 - view.tilt * 0.35), d: yr };
+      return { X: ox + xr * s, Y: oy + yr * s * Math.sin(view.el) - z * hs * Math.cos(view.el), d: yr };
     }
     function poly(pts, fill, stroke) {
       ctx.beginPath(); pts.forEach((p, k) => (k ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y))); ctx.closePath();
@@ -125,7 +126,7 @@
       const k = (x) => Math.max(0, Math.min(255, Math.round(x * f)));
       return `rgb(${k(r)},${k(g)},${k(b)})`;
     }
-    function prism(x, y, z0, z1, base) {
+    function prism(x, y, z0, z1, base, label) {
       if (z1 <= z0) return;
       const g = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]];
       const faces = [];
@@ -139,6 +140,11 @@
       }
       faces.sort((u, v) => u.d - v.d).forEach((f) => poly(f.pts, shade(base, f.f), 'rgba(16,26,48,.35)'));
       poly(g.map(([a, b]) => P(a, b, z1)), shade(base, 1.06), 'rgba(16,26,48,.35)');
+      if (label != null && Math.sin(view.el) > 0.8) {          // 接近俯視時，在柱子頂端寫上數值
+        const c = P(x + 0.5, y + 0.5, z1);
+        ctx.fillStyle = base === '#2f7be0' ? '#fff' : '#5a4320'; ctx.font = `bold ${Math.round(s * 0.34)}px "Microsoft JhengHei",sans-serif`;
+        ctx.textAlign = 'center'; ctx.fillText(label, c.X, c.Y + s * 0.12);
+      }
     }
     function draw() {
       ctx.clearRect(0, 0, W, H);
@@ -148,9 +154,9 @@
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) bars.push({ i, j, h: mat[i][j], d: P(j + 0.5, i + 0.5, 0).d });
       bars.sort((a, b) => a.d - b.d);
       const v = level;
-      bars.forEach((b) => prism(b.j, b.i, 0, Math.min(b.h, v), b.h <= v ? '#2f7be0' : '#b99a6a'));
+      bars.forEach((b) => prism(b.j, b.i, 0, Math.min(b.h, v), b.h <= v ? '#2f7be0' : '#b99a6a', b.h <= v ? b.h : null));
       if (v > 0) poly([P(0, 0, v), P(n, 0, v), P(n, n, v), P(0, n, v)], 'rgba(90,175,240,.30)', 'rgba(33,96,192,.55)');
-      bars.forEach((b) => { if (b.h > v) prism(b.j, b.i, Math.max(v, 0), b.h, '#dcb983'); });
+      bars.forEach((b) => { if (b.h > v) prism(b.j, b.i, Math.max(v, 0), b.h, '#dcb983', b.h); });
       // 軸標
       ctx.fillStyle = '#60708a'; ctx.font = `${Math.round(W / 46)}px "Microsoft JhengHei",sans-serif`; ctx.textAlign = 'center';
       for (let k = 0; k < n; k++) {
@@ -160,7 +166,8 @@
       const ja = P(n / 2, -1.5, 0), ia = P(-1.5, n / 2, 0);
       ctx.font = `bold ${Math.round(W / 42)}px "Microsoft JhengHei",sans-serif`;
       ctx.fillText('欄 j', ja.X, ja.Y + 6); ctx.fillText('列 i', ia.X, ia.Y + 6);
-      // 垂直的數值軸：放在畫面最左邊的那個角，稍微往外移，畫在最上層
+      // 垂直的數值軸：放在畫面最左邊的那個角，稍微往外移，畫在最上層；俯視時看不到高度，就不畫
+      if (Math.cos(view.el) < 0.2) return;
       const cs = [[0, 0], [n, 0], [n, n], [0, n]].map(([x, y]) => ({ x, y, p: P(x, y, 0) }));
       const c = cs.reduce((u, w) => (w.p.X < u.p.X ? w : u));
       const ax = c.x + (c.x - half) * 0.14, ay = c.y + (c.y - half) * 0.14;
@@ -188,16 +195,16 @@
     }
     // 拖曳旋轉
     let drag = null;
-    canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, th: view.th, tilt: view.tilt }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, th: view.th, el: view.el }; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', (e) => {
       if (!drag) return;
       view.th = drag.th - (e.clientX - drag.x) * 0.01;
-      view.tilt = Math.max(0.25, Math.min(0.9, drag.tilt + (e.clientY - drag.y) * 0.004));
+      view.el = Math.max(0.35, Math.min(Math.PI / 2, drag.el + (e.clientY - drag.y) * 0.006));
       draw();
     });
     canvas.addEventListener('pointerup', () => { drag = null; });
     draw();
-    return { set(v) { level = v; draw(); }, reset() { view.th = 225 * Math.PI / 180; view.tilt = 0.56; draw(); } };
+    return { set(v) { level = v; draw(); }, reset() { Object.assign(view, TOP); draw(); } };
   }
 
   /** 程式碼 + 框出區段，右邊標上複雜度 */
@@ -430,12 +437,12 @@ class Solution:
             <div class="ctrl" style="margin-top:10px"><label for="w7" style="width:44px;flex:none">水位</label><input id="w7" type="range" min="0" max="${top}" value="${S.answer}"><output></output></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:14px"><span style="font-size:var(--fs-body)">淹沒格數</span>
               <span class="cnt" style="font-size:52px;font-weight:800;color:#2160c0;line-height:1"></span><span style="font-size:var(--fs-secondary);color:#60708a">/ 64 格</span></div>
-            <div class="btn-row" style="margin-top:12px"><button class="chip-btn" data-reset>重設視角</button></div>
+            <div class="btn-row" style="margin-top:12px"><button class="chip-btn" data-reset>回到俯視</button></div>
           </div>
           <div class="native-card tone-blue" data-lab="terrain" style="margin-top:14px">
             <p>水位 = 數值　·　淹沒的格子 = <b>≤ 水位的數</b></p>
             <p>兩個滑桿連動：水位淹了幾格，k 就是幾；拖 k 則水位調到<b>剛好淹滿 k 格</b>。</p></div>
-          <p class="status" style="margin-top:10px">🖱 拖曳地形可以旋轉</p>
+          <p class="status" style="margin-top:10px">拖曳地形：左右旋轉、上下傾斜</p>
         </div>`);
         const t = terrain(cv, { level: S.answer, mat });
         const [kin, win] = panel.querySelectorAll('input'), [kout, wout] = panel.querySelectorAll('output');
