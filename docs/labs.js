@@ -153,11 +153,10 @@ return flat[k - 1]</code></pre>
     },
 
     loop50: {
-      title: '為什麼固定跑 50 次就夠？',
+      title: '二元搜尋要跑幾輪？',
       explain: `<p>每一輪二分把 [low, high] 的長度大約砍一半。設 <b>R = high − low = 右下角 − 左上角</b>（最大值 − 最小值，也就是水位一開始的搜尋範圍），需要約 <b>⌈log₂(R + 1)⌉</b> 輪範圍就縮成一個數。</p>
         <p>題目限制 −10⁹ ≤ 值 ≤ 10⁹，所以 R ≤ 2×10⁹，log₂(2×10⁹) ≈ 30.9 → <b>最多 31 輪</b>。</p>
-        <div class="quote">收斂後 low = high，再跑下去 mid 一直等於 low，count(mid) ≥ k 成立，high = mid 不變。<br>多跑的輪數<b>不會改變答案</b>，只是多做幾次 count()。</div>
-        <p>也可以寫成 <code>while low &lt; high</code>，一收斂就停；固定 50 次的寫法比較直觀，最壞多做 19 輪。</p>
+        <div class="quote"><code>while low &lt; high</code>：每一輪 high = mid 或 low = mid + 1，範圍一定變小，<b>low = high 時停下</b>，那個值就是答案。</div>
         <p>Python 的 <code>//</code> 是無條件捨去（往負無限大），負數時 mid 也一定落在 [low, high)，不會卡住。</p>`,
       widget(el) {
         const w = document.createElement('div'); w.className = 'widget'; el.appendChild(w);
@@ -165,7 +164,7 @@ return flat[k - 1]</code></pre>
         w.insertAdjacentHTML('beforeend', `<div class="out" style="margin-top:12px"></div>`);
         const upd = () => { const R = Math.max(1, Math.round(Math.pow(10, r.get() / 10))), it = Math.ceil(Math.log2(R + 1));
           w.querySelector('.out').innerHTML = `<div class="metric-result"><span>需要的輪數 ⌈log₂(R+1)⌉</span><b class="value">${it}</b></div>
-            <div class="metric-result"><span>程式固定跑</span><b>50</b></div><div class="metric-result"><span>多跑（不影響答案）</span><b>${Math.max(0, 50 - it)}</b></div>`; };
+`; };
         r.inp.addEventListener('input', upd); upd();
       },
       source: CLRS + LC
@@ -188,7 +187,7 @@ return flat[k - 1]</code></pre>
         <tr><td>最壞</td><td>O(n log R)，與 k 無關</td><td>k = n² → O(n² log n)</td></tr>
         <tr><td>空間</td><td>O(1)</td><td>O(n)</td></tr>
         <tr><td>需要</td><td>元素是整數（可對數值二分）</td><td>只要能比大小</td></tr></table>
-        <p>下面用 n、k 估算兩邊要做的基本運算次數（二元搜尋 以固定 50 輪計；Min-Heap 每次 pop + push 約 2 log₂n）。</p>`,
+        <p>下面用 n、k 估算兩邊要做的基本運算次數（二元搜尋 以題目最壞的 31 輪計；Min-Heap 每次 pop + push 約 2 log₂n）。</p>`,
       widget(el) {
         const w = document.createElement('div'); w.className = 'widget'; el.appendChild(w);
         const n = slider(w, 'n', 2, 300, 300);
@@ -196,7 +195,7 @@ return flat[k - 1]</code></pre>
         w.insertAdjacentHTML('beforeend', `<div class="mini-bars"></div><p class="res" style="margin:12px 0 0"></p>`);
         const upd = () => {
           const N = n.get(), K = Math.max(1, Math.round(N * N * k.get() / 100));
-          const a = 50 * (2 * N - 1), b = N + 2 * K * Math.log2(N), mx = Math.max(a, b);
+          const a = 31 * (2 * N - 1), b = N + 2 * K * Math.log2(N), mx = Math.max(a, b);
           w.querySelector('.mini-bars').innerHTML = `<div class="mini-bar"><span>二元搜尋</span><i style="width:${a / mx * 100}%"></i><span>${fmt(a)}</span></div>
             <div class="mini-bar"><span>Min-Heap（k=${fmt(K)}）</span><i class="alt" style="width:${b / mx * 100}%"></i><span>${fmt(b)}</span></div>`;
           w.querySelector('.res').innerHTML = a <= b ? `二元搜尋 少 <b class="value">${(b / a).toFixed(1)}</b> 倍` : `Min-Heap 少 <b class="value">${(a / b).toFixed(1)}</b> 倍（k 很小）`;
@@ -248,8 +247,7 @@ return flat[k - 1]</code></pre>
         <h3>2. 數值範圍 R 很大或不是整數</h3>
         <p>二元搜尋 的輪數是 log R，而且「答案一定在矩陣裡」的證明用到了整數。若元素是浮點數、字串或自訂物件，就沒辦法對數值做二分，Min-Heap 方法只需要能比較大小。</p>
         <h3>3. 可以再改進的地方</h3>
-        <ul><li>二元搜尋：用 <code>while low &lt; high</code> 取代固定 50 輪。</li>
-        <li>Min-Heap：k 很大時改找第 (n² − k + 1) 大（從右下角用 max-heap）。</li>
+        <ul>        <li>Min-Heap：k 很大時改找第 (n² − k + 1) 大（從右下角用 max-heap）。</li>
         <li>更進一步：Frederickson &amp; Johnson 的演算法可以做到 O(n)，但實作複雜很多。</li></ul>`,
       source: LC + HEAPQ + `<div class="source-link">G. N. Frederickson, D. B. Johnson, “Generalized selection and ranking: sorted matrices,” <i>SIAM J. Computing</i> 13(1), 1984.<small>有序矩陣選擇問題的 O(n) 演算法</small></div>`
     }

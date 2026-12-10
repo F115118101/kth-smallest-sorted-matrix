@@ -515,7 +515,7 @@ class Solution:
           const r = tr.rows[k++];
           if (r.go === 'done') {
             tb.insertAdjacentHTML('beforeend', `<tr class="ans new"><td>—</td><td>${r.low}</td><td>${r.high}</td><td colspan="3">收斂，答案是 ${r.low}</td></tr>`);
-            panel.querySelector('.rtext').innerHTML = `<span style="font-size:30px;font-weight:800;color:#a37812">${r.low}</span>　${k - 1} 輪收斂（固定跑 50 輪也不影響）`;
+            panel.querySelector('.rtext').innerHTML = `<span style="font-size:30px;font-weight:800;color:#a37812">${r.low}</span>　${k - 1} 輪收斂，low = high 停止`;
             line(r);
           } else {
             tb.insertAdjacentHTML('beforeend', `<tr class="new"><td>${k}</td><td>${r.low}</td><td>${r.high}</td><td><b>${r.mid}</b></td><td>${r.c}</td><td class="${r.go === 'down' ? 'go-down' : 'go-up'}">${r.go === 'down' ? '≥ k，往下調' : '&lt; k，往上調'}</td></tr>`);
@@ -616,16 +616,16 @@ class Solution:
                     i -= 1           # 往上
             return c
         low, high = matrix[0][0], matrix[-1][-1]
-        for i in range(50):          # 二元搜尋水位
+        while low < high:            # 二元搜尋水位
             mid = (low + high) // 2
             if count(mid) >= k:
                 high = mid
             else:
                 low = mid + 1
-        return mid`, [
+        return low`, [
           { from: 4, to: 13, color: '#4777cb', big: 'O(n)', note: '只往右或往上，最多走 2n − 1 步', lab: 'walk' },
           { from: 14, to: 14, color: '#8b62c6', big: 'R = high − low', note: '水位的範圍 = 右下角 − 左上角（最大值 − 最小值）' },
-          { from: 15, to: 20, color: '#c99a27', big: '× log₂R 次', note: '每次範圍砍一半。題目 R ≤ 2×10⁹ → 最多 31 次，寫 50 次保險', lab: 'loop50' }
+          { from: 15, to: 20, color: '#c99a27', big: '× log₂R 次', note: '每次範圍砍一半，low = high 就停。題目 R ≤ 2×10⁹ → 最多 31 次', lab: 'loop50' }
         ], { x: 60, y: 116, width: 720, size: 14 });
         add(body, `<div class="takeaway" style="top:630px">時間 O(n) × log R = <b>O(n log R)</b>　·　空間 <b>O(1)</b>（只用幾個變數）</div>`);
       } },

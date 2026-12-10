@@ -27,13 +27,13 @@ class BinarySearchSolution:
             return c
 
         low, high = matrix[0][0], matrix[-1][-1]
-        for i in range(50):          # 二分搜尋水位
+        while low < high:            # 二分搜尋水位
             mid = (low + high) // 2
             if count(mid) >= k:
                 high = mid
             else:
                 low = mid + 1
-        return mid
+        return low
 
 
 class HeapSolution:

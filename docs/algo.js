@@ -59,11 +59,11 @@
     return { rows, answer: low };
   }
 
-  /** 方法 1：與報告中的 Python 相同（固定 50 次），另回傳走過的步數 */
+  /** 方法 1：與報告中的 Python 相同（while low < high），另回傳走過的步數 */
   function method1(mat, k) {
     const n = mat.length;
     let low = mat[0][0], high = mat[n - 1][n - 1], mid = low, ops = 0;
-    for (let t = 0; t < 50; t++) {
+    while (low < high) {
       mid = Math.floor((low + high) / 2);
       let c = 0, i = n - 1, j = 0;
       while (i >= 0 && j < n) {
@@ -72,7 +72,7 @@
       }
       if (c >= k) high = mid; else low = mid + 1;
     }
-    return { value: mid, ops };
+    return { value: low, ops };
   }
 
   /** 最小堆積：元素為 [val, i, j]，以 (val, i, j) 字典序比較，與 Python tuple 相同 */
