@@ -85,6 +85,8 @@
   }
   $('overviewGrid').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; ov.hidden = true; go(+b.dataset.i); });
   $('overviewBtn').addEventListener('click', openOverview);
+  // 重新生成所有頁面共用的範例矩陣，重畫目前這一頁
+  $('regenBtn').addEventListener('click', () => { window.STATE.regenerate(); go(cur); });
   $('closeOverview').addEventListener('click', () => { ov.hidden = true; });
   ov.addEventListener('click', (e) => { if (e.target === ov) ov.hidden = true; });
 

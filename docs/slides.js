@@ -367,7 +367,7 @@ class Solution:
         const panel = add(body, `<div class="abs" style="${box(600, 118, 620)}">
           <div class="native-card">
             <div class="ctrl"><label for="k6">k</label><input id="k6" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
-            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="k">🎲 隨機 k</button><button class="btn" data-a="m">重新生成矩陣</button></div>
+            <div class="btn-row" style="margin-top:12px"><button class="btn primary" data-a="k">🎲 隨機 k</button></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:16px">
               <span style="font-size:var(--fs-body)">第 <b class="kk">${S.k}</b> 小 =</span><b class="ans" style="font-size:44px;color:#a37812;line-height:1"></b></div>
             <p class="dup" style="margin-top:8px;color:#60708a;font-size:16px;min-height:22px"></p>
@@ -391,7 +391,6 @@ class Solution:
         }
         inp.addEventListener('input', draw);
         panel.querySelector('[data-a=k]').addEventListener('click', () => { inp.value = 1 + Math.floor(Math.random() * 64); draw(); });
-        panel.querySelector('[data-a=m]').addEventListener('click', () => { S.regenerate(); build(); draw(); });
         build(); draw();
       } },
 
