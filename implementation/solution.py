@@ -37,7 +37,7 @@ class BinarySearchSolution:
 
 
 class HeapSolution:
-    """思路一：Min-Heap，每一列從最左邊取。時間 O(n + k log n)，空間 O(n)。"""
+    """思路一：Min-Heap，每一列從最左邊取。時間最壞 O(n² log n)（k = n²），空間 O(n)。"""
 
     def kthSmallest(self, matrix: List[List[int]], k: int) -> int:
         n = len(matrix)

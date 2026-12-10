@@ -417,9 +417,9 @@ class Solution:
                 heapq.heappush(minHeap, (matrix[i][j], (i, j)))
         return val`, [
           { from: 4, to: 5, color: '#4777cb', big: 'O(n)', note: '每一列最左邊的 n 個數放進 Min-Heap' },
-          { from: 6, to: 10, color: '#c99a27', big: 'k 次 × O(log n)', note: 'pop 最小、push 同一列下一個；Min-Heap 最多 n 個', lab: 'Min-Heap' }
+          { from: 6, to: 10, color: '#c99a27', big: 'n² 次 × O(log n)', note: '最壞 k = n²：pop 最小、push 同一列下一個；Min-Heap 最多 n 個', lab: 'Min-Heap' }
         ], { x: 60, y: 150, width: 730, size: 17 });
-        add(body, `<div class="takeaway" style="top:560px">時間 <b>O(n + k log n)</b>，最壞 k = n² → O(n² log n)　·　空間 <b>O(n)</b></div>`);
+        add(body, `<div class="takeaway" style="top:560px">時間 O(n) + n² × O(log n) = <b>O(n² log n)</b>　·　空間 <b>O(n)</b></div>`);
       } },
 
     /* 7 思路分隔頁：思路二 -------------------------------------------------- */
@@ -667,7 +667,7 @@ class Solution:
         add(body, `<div class="native-card abs" data-lab="leetcode" style="${box(60, 452, 1160, 160)};padding:6px 16px">
           <table class="tbl">
             <tr><th></th><th>Runtime</th><th>Memory</th><th>時間複雜度</th><th>空間複雜度</th></tr>
-            <tr><td><b>思路一：Min-Heap</b></td><td>26 ms（贏過 28.19%）</td><td>22.96 MB（贏過 38.94%）</td><td>O(n + k log n)</td><td>O(n)</td></tr>
+            <tr><td><b>思路一：Min-Heap</b></td><td>26 ms（贏過 28.19%）</td><td>22.96 MB（贏過 38.94%）</td><td>O(n² log n)</td><td>O(n)</td></tr>
             <tr><td><b>思路二：二元搜尋 + 爬樓梯</b></td><td class="hl-teal">0 ms（贏過 100%）</td><td class="hl-teal">22.69 MB（贏過 95.00%）</td><td>O(n log R)</td><td>O(1)</td></tr>
           </table></div>`);
         add(body, `<div class="takeaway" style="top:620px">Runtime <b>26 ms → 0 ms</b>（不到 1 ms）；記憶體差不多，因為 Min-Heap 最多只多存 n = 300 個元素。</div>`);
@@ -713,7 +713,7 @@ class Solution:
       render(body) {
         add(body, `<div class="abs" style="${box(60, 125, 1160)};display:grid;grid-template-columns:1fr 1fr;gap:18px">
           <div class="native-card tone-gold"><h2>思路一：Min-Heap</h2>
-            <p>從最小的開始數，每一列從最左邊取，用 Min-Heap 找最小。</p><p><b>O(n + k log n)</b> 時間 · <b>O(n)</b> 空間 · 26 ms</p></div>
+            <p>從最小的開始數，每一列從最左邊取，用 Min-Heap 找最小。</p><p><b>O(n² log n)</b> 時間 · <b>O(n)</b> 空間 · 26 ms</p></div>
           <div class="native-card tone-blue"><h2>思路二：二元搜尋 + 爬樓梯</h2>
             <p>找淹沒 ≥ k 格的最低水位，沿樓梯 O(n) 數格子。</p><p><b>O(n log R)</b> 時間 · <b>O(1)</b> 空間 · 0 ms</p></div>
         </div>`);

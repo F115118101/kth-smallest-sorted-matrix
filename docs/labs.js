@@ -183,8 +183,8 @@ return flat[k - 1]</code></pre>
     complexity: {
       title: '兩種方法的複雜度比較',
       explain: `<table><tr><th></th><th>二元搜尋 + 爬樓梯</th><th>Min-Heap</th></tr>
-        <tr><td>時間</td><td>O(n log R)</td><td>O(n + k log n)</td></tr>
-        <tr><td>最壞</td><td>O(n log R)，與 k 無關</td><td>k = n² → O(n² log n)</td></tr>
+        <tr><td>時間（最壞）</td><td>O(n log R)</td><td>O(n² log n)（k = n²）</td></tr>
+        <tr><td>和 k 的關係</td><td>與 k 無關</td><td>O(n + k log n)，k 小時較快</td></tr>
         <tr><td>空間</td><td>O(1)</td><td>O(n)</td></tr>
         <tr><td>需要</td><td>元素是整數（可對數值二分）</td><td>只要能比大小</td></tr></table>
         <p>下面用 n、k 估算兩邊要做的基本運算次數（二元搜尋 以題目最壞的 31 輪計；Min-Heap 每次 pop + push 約 2 log₂n）。</p>`,
