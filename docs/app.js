@@ -7,7 +7,7 @@
   window.SlideApp = { onLeave: (fn) => leaveFns.push(fn) };
   const slides = window.SLIDES;
   const total = slides.length;
-  const PHASE = { 'phase-one': '#59317b', 'phase-two': '#8b2d58', 'phase-three': '#38602a' };
+  const PHASE = { 'phase-one': '#59317b', 'phase-two': '#8b2d58', 'phase-three': '#38602a', 'phase-four': '#1f5f8b' };
 
   function fit() { slideEl.style.transform = `scale(${frame.clientWidth / 1280})`; }
   new ResizeObserver(fit).observe(frame);
@@ -36,7 +36,8 @@
     });
     $('pageLabel').textContent = `${cur + 1} / ${total}`;
     $('prevBtn').disabled = cur === 0; $('nextBtn').disabled = cur === total - 1;
-    $('progressBar').style.width = `${(cur + 1) / total * 100}%`;
+    $('progressBar').style.width = `${cur / (total - 1) * 100}%`;
+    $('progressThumb').style.left = `${cur / (total - 1) * 100}%`;
     $('progressTrack').setAttribute('aria-valuenow', cur + 1);
     history.replaceState(null, '', '#' + (cur + 1));
     fit();
@@ -90,10 +91,46 @@
   /* ---- 換頁控制 ---- */
   $('prevBtn').addEventListener('click', () => go(cur - 1));
   $('nextBtn').addEventListener('click', () => go(cur + 1));
-  $('progressTrack').addEventListener('click', (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    go(Math.floor((e.clientX - r.left) / r.width * total));
+  // 進度條：點擊或按住拖曳換頁
+  const track = $('progressTrack');
+  let scrubbing = false;
+  function scrub(e) {
+    const r = track.getBoundingClientRect();
+    const n = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (total - 1));
+    if (n !== cur) go(n);
+  }
+  track.addEventListener('pointerdown', (e) => { scrubbing = true; track.setPointerCapture(e.pointerId); scrub(e); e.preventDefault(); });
+  track.addEventListener('pointermove', (e) => { if (scrubbing) scrub(e); });
+  track.addEventListener('pointerup', (e) => { if (!scrubbing) return; scrubbing = false; track.releasePointerCapture(e.pointerId); });
+  track.addEventListener('pointercancel', () => { scrubbing = false; });
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); go(cur - 1); }
   });
+
+  // 滑鼠滾輪換頁（滾到可以捲動的區塊時，先捲那個區塊）
+  let wheelAcc = 0, wheelLast = 0, wheelDir = 0;
+  function canScroll(el, dir) {
+    for (; el && el !== document.body; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) {
+        if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+    }
+    return false;
+  }
+  document.querySelector('.workspace').addEventListener('wheel', (e) => {
+    if (drawer.classList.contains('open') || !ov.hidden) return;
+    const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1), dir = Math.sign(delta);
+    if (!dir || canScroll(e.target, dir)) return;
+    e.preventDefault();
+    const now = performance.now(), fresh = now - wheelLast > 250 || dir !== wheelDir;
+    wheelLast = now; wheelDir = dir;
+    let pages = 0;
+    if (Math.abs(delta) >= 40) { pages = Math.max(1, Math.round(Math.abs(delta) / 100)); wheelAcc = 0; }  // 一般滑鼠：一格換一頁
+    else if (fresh) { pages = 1; wheelAcc = 0; }                             // 觸控板：新手勢先換一頁
+    else { wheelAcc += Math.abs(delta); pages = Math.floor(wheelAcc / 120); wheelAcc %= 120; }
+    if (pages) go(cur + dir * Math.min(pages, 10));
+  }, { passive: false });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (!ov.hidden) ov.hidden = true; else closeDrawer(); return; }
     if (e.target.closest('input,select,textarea') || drawer.classList.contains('open') || !ov.hidden) return;

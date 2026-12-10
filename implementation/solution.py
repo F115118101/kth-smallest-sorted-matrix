@@ -10,7 +10,7 @@ from typing import List
 
 
 class BinarySearchSolution:
-    """方法 1：二分搜尋水位 + 走階梯。時間 O(n log R)，空間 O(1)。"""
+    """思路二：二元搜尋水位 + 爬階梯。時間 O(n log R)，空間 O(1)。"""
 
     def kthSmallest(self, matrix: List[List[int]], k: int) -> int:
         n = len(matrix)
@@ -37,7 +37,7 @@ class BinarySearchSolution:
 
 
 class HeapSolution:
-    """方法 2：Min-Heap 合併 n 條排序串列。時間 O(n + k log n)，空間 O(n)。"""
+    """思路一：Min-Heap，每一列從最左邊取。時間 O(n + k log n)，空間 O(n)。"""
 
     def kthSmallest(self, matrix: List[List[int]], k: int) -> int:
         n = len(matrix)
@@ -93,7 +93,7 @@ def test() -> None:
 
 
 def bench() -> None:
-    print(f"{'n':>4} {'k':>7} {'方法1 (ms)':>11} {'方法2 (ms)':>11}")
+    print(f"{'n':>4} {'k':>7} {'二元搜尋 (ms)':>11} {'Heap (ms)':>11}")
     for n in (50, 100, 200, 300):
         mat = random_sorted_matrix(n)
         for k in (n, n * n):

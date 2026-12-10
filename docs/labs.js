@@ -24,19 +24,19 @@
 return flat[k - 1]</code></pre>
         <ul><li>時間：排序 n² 個數 → <b>O(n² log n)</b></li><li>空間：要多開 n² 的陣列 → <b>O(n²)</b></li></ul>
         <div class="quote">題目明確要求空間複雜度<b>優於 O(n²)</b>，所以這個做法不合格。而且它完全沒用到「列、欄都已排序」這個資訊。</div>
-        <p>本報告的兩種方法：方法 1 空間 <b>O(1)</b>、方法 2 空間 <b>O(n)</b>，都符合要求。</p>`,
+        <p>本報告的兩種方法：二元搜尋 空間 <b>O(1)</b>、Heap 空間 <b>O(n)</b>，都符合要求。</p>`,
       widget(el) {
         const w = document.createElement('div'); w.className = 'widget'; el.appendChild(w);
         const n = slider(w, '矩陣邊長 n', 1, 300, 300);
         w.insertAdjacentHTML('beforeend', `<div class="mini-bars"></div>`);
         const bars = w.querySelector('.mini-bars');
         const upd = () => {
-          const N = n.get(), rows = [['攤平排序 O(n²)', N * N], ['方法 2 heap O(n)', N], ['方法 1 O(1)', 6]];
+          const N = n.get(), rows = [['攤平排序 O(n²)', N * N], ['Heap O(n)', N], ['二元搜尋 O(1)', 6]];
           const mx = N * N;
           bars.innerHTML = rows.map(([t, v], i) => `<div class="mini-bar"><span>${t}</span><i class="${i === 0 ? 'alt' : ''}" style="width:${Math.max(0.5, v / mx * 100)}%"></i><span>${fmt(v)} 個</span></div>`).join('');
         };
         n.inp.addEventListener('input', upd); upd();
-        w.insertAdjacentHTML('beforeend', `<p style="margin:12px 0 0;color:#60708a;font-size:13px">額外需要存的元素個數（方法 1 只有 low、high、mid、c、i、j 幾個變數）</p>`);
+        w.insertAdjacentHTML('beforeend', `<p style="margin:12px 0 0;color:#60708a;font-size:13px">額外需要存的元素個數（二元搜尋 只有 low、high、mid、c、i、j 幾個變數）</p>`);
       },
       source: LC
     },
@@ -153,7 +153,7 @@ return flat[k - 1]</code></pre>
 
     loop50: {
       title: '為什麼固定跑 50 次就夠？',
-      explain: `<p>每一輪二分把 [low, high] 的長度大約砍一半。設 R = high − low（數值範圍），需要約 <b>⌈log₂(R + 1)⌉</b> 輪範圍就縮成一個數。</p>
+      explain: `<p>每一輪二分把 [low, high] 的長度大約砍一半。設 <b>R = high − low = 右下角 − 左上角</b>（最大值 − 最小值，也就是水位一開始的搜尋範圍），需要約 <b>⌈log₂(R + 1)⌉</b> 輪範圍就縮成一個數。</p>
         <p>題目限制 −10⁹ ≤ 值 ≤ 10⁹，所以 R ≤ 2×10⁹，log₂(2×10⁹) ≈ 30.9 → <b>最多 31 輪</b>。</p>
         <div class="quote">收斂後 low = high，再跑下去 mid 一直等於 low，count(mid) ≥ k 成立，high = mid 不變。<br>多跑的輪數<b>不會改變答案</b>，只是多做幾次 count()。</div>
         <p>也可以寫成 <code>while low &lt; high</code>，一收斂就停；固定 50 次的寫法比較直觀，最壞多做 19 輪。</p>
@@ -182,12 +182,12 @@ return flat[k - 1]</code></pre>
 
     complexity: {
       title: '兩種方法的複雜度比較',
-      explain: `<table><tr><th></th><th>方法 1 二分 + 階梯</th><th>方法 2 Heap</th></tr>
+      explain: `<table><tr><th></th><th>二元搜尋 + 階梯</th><th>Heap</th></tr>
         <tr><td>時間</td><td>O(n log R)</td><td>O(n + k log n)</td></tr>
         <tr><td>最壞</td><td>O(n log R)，與 k 無關</td><td>k = n² → O(n² log n)</td></tr>
         <tr><td>空間</td><td>O(1)</td><td>O(n)</td></tr>
         <tr><td>需要</td><td>元素是整數（可對數值二分）</td><td>只要能比大小</td></tr></table>
-        <p>下面用 n、k 估算兩邊要做的基本運算次數（方法 1 以固定 50 輪計；方法 2 每次 pop + push 約 2 log₂n）。</p>`,
+        <p>下面用 n、k 估算兩邊要做的基本運算次數（二元搜尋 以固定 50 輪計；Heap 每次 pop + push 約 2 log₂n）。</p>`,
       widget(el) {
         const w = document.createElement('div'); w.className = 'widget'; el.appendChild(w);
         const n = slider(w, 'n', 2, 300, 300);
@@ -196,9 +196,9 @@ return flat[k - 1]</code></pre>
         const upd = () => {
           const N = n.get(), K = Math.max(1, Math.round(N * N * k.get() / 100));
           const a = 50 * (2 * N - 1), b = N + 2 * K * Math.log2(N), mx = Math.max(a, b);
-          w.querySelector('.mini-bars').innerHTML = `<div class="mini-bar"><span>方法 1</span><i style="width:${a / mx * 100}%"></i><span>${fmt(a)}</span></div>
-            <div class="mini-bar"><span>方法 2（k=${fmt(K)}）</span><i class="alt" style="width:${b / mx * 100}%"></i><span>${fmt(b)}</span></div>`;
-          w.querySelector('.res').innerHTML = a <= b ? `方法 1 少 <b class="value">${(b / a).toFixed(1)}</b> 倍` : `方法 2 少 <b class="value">${(a / b).toFixed(1)}</b> 倍（k 很小）`;
+          w.querySelector('.mini-bars').innerHTML = `<div class="mini-bar"><span>二元搜尋</span><i style="width:${a / mx * 100}%"></i><span>${fmt(a)}</span></div>
+            <div class="mini-bar"><span>Heap（k=${fmt(K)}）</span><i class="alt" style="width:${b / mx * 100}%"></i><span>${fmt(b)}</span></div>`;
+          w.querySelector('.res').innerHTML = a <= b ? `二元搜尋 少 <b class="value">${(b / a).toFixed(1)}</b> 倍` : `Heap 少 <b class="value">${(a / b).toFixed(1)}</b> 倍（k 很小）`;
         };
         n.inp.addEventListener('input', upd); k.inp.addEventListener('input', upd); upd();
       },
@@ -233,9 +233,9 @@ return flat[k - 1]</code></pre>
     leetcode: {
       title: '怎麼看 LeetCode 的成績？',
       explain: `<p>LeetCode 顯示的是這次提交在所有 Python 提交中的排名（Beats %）。</p>
-        <ul><li><b>Runtime</b>：方法 1 只要 3 ms，方法 2 要 26 ms，差約 9 倍。</li>
-        <li><b>Memory</b>：兩者都約 23 MB，主要是 Python 直譯器與輸入矩陣本身；方法 2 多出來的 heap 最多只有 n = 300 個 tuple，所以差距很小。</li></ul>
-        <div class="quote">LeetCode 的計時會受伺服器負載影響，同一份程式多交幾次 Runtime 會有些許差異，但「方法 1 明顯比較快」這個趨勢是穩定的。</div>
+        <ul><li><b>Runtime</b>：二元搜尋 只要 3 ms，Heap 要 26 ms，差約 9 倍。</li>
+        <li><b>Memory</b>：兩者都約 23 MB，主要是 Python 直譯器與輸入矩陣本身；Heap 多出來的 heap 最多只有 n = 300 個 tuple，所以差距很小。</li></ul>
+        <div class="quote">LeetCode 的計時會受伺服器負載影響，同一份程式多交幾次 Runtime 會有些許差異，但「二元搜尋 明顯比較快」這個趨勢是穩定的。</div>
         <p>測資裡很多是 k 接近 n² 的情況，對 heap 方法最不利（要 pop 接近 n² 次）。</p>`,
       source: LC
     },
@@ -245,10 +245,10 @@ return flat[k - 1]</code></pre>
       explain: `<h3>1. k 很小</h3>
         <p>只需要前幾小時，heap 方法是 O(n + k log n)。例如 k ≤ n，就是 O(n log n)，而且還可以改成只放 min(n, k) 列進 heap。</p>
         <h3>2. 數值範圍 R 很大或不是整數</h3>
-        <p>方法 1 的輪數是 log R，而且「答案一定在矩陣裡」的證明用到了整數。若元素是浮點數、字串或自訂物件，就沒辦法對數值做二分，heap 方法只需要能比較大小。</p>
+        <p>二元搜尋 的輪數是 log R，而且「答案一定在矩陣裡」的證明用到了整數。若元素是浮點數、字串或自訂物件，就沒辦法對數值做二分，heap 方法只需要能比較大小。</p>
         <h3>3. 可以再改進的地方</h3>
-        <ul><li>方法 1：用 <code>while low &lt; high</code> 取代固定 50 輪。</li>
-        <li>方法 2：k 很大時改找第 (n² − k + 1) 大（從右下角用 max-heap）。</li>
+        <ul><li>二元搜尋：用 <code>while low &lt; high</code> 取代固定 50 輪。</li>
+        <li>Heap：k 很大時改找第 (n² − k + 1) 大（從右下角用 max-heap）。</li>
         <li>更進一步：Frederickson &amp; Johnson 的演算法可以做到 O(n)，但實作複雜很多。</li></ul>`,
       source: LC + HEAPQ + `<div class="source-link">G. N. Frederickson, D. B. Johnson, “Generalized selection and ranking: sorted matrices,” <i>SIAM J. Computing</i> 13(1), 1984.<small>有序矩陣選擇問題的 O(n) 演算法</small></div>`
     }

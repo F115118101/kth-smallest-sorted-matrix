@@ -17,8 +17,10 @@ button{cursor:pointer}
 .pager button:disabled{opacity:.35;cursor:default}
 .pager button.overview-trigger{width:auto;border-radius:18px;padding:0 14px;font-size:13px}
 .pager span{min-width:68px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
-.progress{height:6px;background:#45536b;flex:1;border-radius:10px;overflow:hidden;cursor:pointer}
-.progress div{height:100%;width:0;background:#0b9d98;transition:width .25s}
+.progress{height:8px;background:#45536b;flex:1;border-radius:10px;cursor:pointer;position:relative;touch-action:none;min-width:0}
+.progress div{height:100%;width:0;background:#0b9d98;border-radius:10px;transition:width .2s;pointer-events:none}
+.progress span{position:absolute;top:50%;width:10px;height:18px;border-radius:4px;background:#69ddd5;transform:translate(-50%,-50%);box-shadow:0 1px 4px #0006;pointer-events:none;transition:left .2s}
+.progress:focus-visible{outline:2px solid #fff;outline-offset:5px}
 .hint{color:#9fb0c8;font-size:12px;margin:0;white-space:nowrap}
 .hint b{color:#0bb3ad}
 
