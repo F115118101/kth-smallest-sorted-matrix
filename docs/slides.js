@@ -405,25 +405,23 @@ class Solution:
             <div class="ctrl"><label for="k7" style="width:44px;flex:none">k</label><input id="k7" type="range" min="1" max="64" value="${S.k}"><output>${S.k}</output></div>
             <div class="ctrl" style="margin-top:10px"><label for="w7" style="width:44px;flex:none">水位</label><input id="w7" type="range" min="0" max="${top}" value="${S.answer}"><output></output></div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-top:14px"><span style="font-size:var(--fs-body)">淹沒格數</span>
-              <span class="cnt" style="font-size:52px;font-weight:800;color:#2160c0;line-height:1"></span><span class="vs" style="font-size:var(--fs-secondary)"></span></div>
+              <span class="cnt" style="font-size:52px;font-weight:800;color:#2160c0;line-height:1"></span><span style="font-size:var(--fs-secondary);color:#60708a">/ 64 格</span></div>
             <div class="btn-row" style="margin-top:12px"><button class="chip-btn" data-reset>重設視角</button></div>
           </div>
           <div class="native-card tone-blue" data-lab="terrain" style="margin-top:14px">
             <p>水位 = 數值　·　淹沒的格子 = <b>≤ 水位的數</b></p>
-            <p>拖 k 時水位會自動調到「<b>淹沒 ≥ k 格的最低水位</b>」</p></div>
+            <p>兩個滑桿連動：水位淹了幾格，k 就是幾；拖 k 則水位調到<b>剛好淹滿 k 格</b>。</p></div>
           <p class="status" style="margin-top:10px">🖱 拖曳地形可以旋轉</p>
         </div>`);
         const t = terrain(cv, { level: S.answer, mat });
         const [kin, win] = panel.querySelectorAll('input'), [kout, wout] = panel.querySelectorAll('output');
         const upd = () => {
-          S.k = +kin.value; kout.textContent = S.k;
           const v = +win.value, c = count(mat, v);
-          wout.textContent = v; panel.querySelector('.cnt').textContent = c;
-          panel.querySelector('.vs').innerHTML = c >= S.k ? `<span class="hl-water">≥ k = ${S.k} ✓</span>` : `<span class="hl-red">&lt; k = ${S.k}，不夠</span>`;
+          kout.textContent = kin.value; wout.textContent = v; panel.querySelector('.cnt').textContent = c;
           t.set(v);
         };
         kin.addEventListener('input', () => { S.k = +kin.value; win.value = S.answer; upd(); });   // k 變了，水位跟著調到剛好淹滿 k 格的最低水位
-        win.addEventListener('input', upd);
+        win.addEventListener('input', () => { const c = count(mat, +win.value); if (c >= 1) { kin.value = c; S.k = c; } upd(); });   // 水位變了，k = 淹沒格數
         panel.querySelector('[data-reset]').addEventListener('click', () => t.reset());
         upd();
         add(body, `<div class="takeaway" style="top:626px">問題變成：<b>找最低的水位，讓淹沒格數 ≥ k</b>。水位越高淹越多 → 可以<b>二元搜尋</b>水位。</div>`);
